@@ -53,7 +53,6 @@ input{font:inherit;font-size:16px;color:inherit;background:var(--card);border:1p
 .ring small{display:block;font-size:14px;font-weight:500;opacity:.9}
 .coach{margin:14px 0 0;font-size:16px;font-weight:700;line-height:1.55;padding-left:14px;border-left:4px solid var(--acc)}
 .coach span{display:block;font-size:12px;color:var(--acc);font-weight:700}
-.sleepbtn{display:block;margin:4px auto 10px;background:#1d1712;color:#e0b48c;font-weight:700;padding:0 22px}
 .last{display:flex;align-items:center;gap:12px;margin:8px 0}
 .last .dot{width:12px;height:12px;border-radius:50%;flex:none}
 .seg{display:flex;gap:6px;background:var(--card);border-radius:999px;padding:4px;margin:6px 0}
@@ -67,7 +66,6 @@ details li{margin:4px 0}
 </style>
 <p class="coach" id="coach"></p>
 <div class="hero"><button class="ring" id="go" aria-label="測定をはじめる"><span>はかる<small id="durLbl">60秒</small></span></button></div>
-<button id="sleepBtn" class="sleepbtn">ねる前の呼吸</button>
 <div class="last card hide" id="lastBox"><span class="dot" id="lastDot"></span><div><div class="sub" id="lastWhen"></div><b id="lastTxt"></b></div></div>
 <div class="lbl">ライトの使い方</div>
 <div class="seg" id="modeSeg">
@@ -209,43 +207,6 @@ details li{margin:4px 0}
 </section>
 </main>
 
-<!-- SLEEP BREATHING -->
-<section id="sleep" class="hide">
-<style>
-#sleep{position:fixed;inset:0;z-index:20;background:#000;color:#8a6a4e;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(20px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom))}
-#sleep button{background:#141210;color:#a98466;border:1px solid #2a221b}
-#sleep .seg{background:#0c0b0a;width:100%;max-width:420px}
-#sleep .seg button{border:0;background:none;color:#7d6450}
-#sleep .seg button[aria-pressed=true]{background:#241d17;color:#c89c76;box-shadow:none}
-#slSetup{width:100%;max-width:420px;display:grid;gap:6px}
-#slSetup h1{color:#b48a68;margin:0 0 8px}
-#slSetup .lbl{color:#6f5a49}
-#slStart{background:#3a2a1e!important;color:#e0b48c!important;font-weight:700;min-height:56px;margin-top:6px}
-#slRun{display:grid;justify-items:center;gap:26px;width:100%}
-#slOrb{width:min(62vw,260px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#5a3a22 0,#2e1d10 60%,#140c06 100%);transform:scale(.55);will-change:transform}
-#slTxt{font-size:20px;color:#9a7658;min-height:30px;text-align:center}
-#slLeft{font-size:13px;color:#4f3f33}
-#slStop{min-height:40px;font-size:13px;opacity:.7}
-</style>
-<div id="slSetup">
-<h1>ねる前の呼吸</h1>
-<p style="margin:0 0 6px;color:#6f5a49;font-size:14px">昇っていく音で吸って、波の音で吐く。はじめたら画面を消して大丈夫</p>
-<div class="lbl">時間</div>
-<div class="seg" id="slDur"><button data-v="3">3分</button><button data-v="5">5分</button><button data-v="10">10分</button></div>
-<div class="lbl">ペース</div>
-<div class="seg" id="slPace"><button data-v="4-6">吸う4秒・吐く6秒</button><button data-v="4-8">吸う4秒・吐く8秒</button></div>
-<button id="slTest" style="margin-top:14px">音のテスト</button>
-<button id="slStart">はじめる</button>
-<button id="slBack" style="background:none!important;border:0!important;color:#6f5a49!important">もどる</button>
-</div>
-<div id="slRun" class="hide">
-<div id="slOrb"></div>
-<div id="slTxt"></div>
-<div id="slLeft"></div>
-<button id="slStop">やめる</button>
-</div>
-</section>
-
 <!-- MEASURE -->
 <section id="measure" class="hide">
 <style>
@@ -275,6 +236,7 @@ details li{margin:4px 0}
 <p class="sub">当てはまるものだけ</p>
 <div class="signs" id="preBox"></div>
 <div class="acts"><button id="preSkip">スキップ</button><button id="preGo">はかる</button></div>
+<button id="preBack" style="display:block;margin:14px auto 0;background:none;color:var(--sub)">もどる</button>
 </main>
 
 <!-- RESULT -->
@@ -911,6 +873,7 @@ const answerAll = sel => { for (const x of BODY) if (sel[x.k] !== 1) sel[x.k] = 
 let preBody = {};
 $('#go').addEventListener('click', () => { preBody = {}; $('#preBox').innerHTML = bodyRows(preBody); $('#err').classList.add('hide'); show('pre'); });
 $('#preBox').addEventListener('click', e => pickBody(e, preBody));
+$('#preBack').addEventListener('click', () => show('home'));
 const go = () => (window.DEMO && window.__app ? window.__app.measure(15) : start());
 $('#preGo').addEventListener('click', () => { answerAll(preBody); go(); });
 $('#preSkip').addEventListener('click', () => { preBody = {}; go(); });
@@ -968,109 +931,10 @@ $('#saveBtn').addEventListener('click', () => {
 });
 $('#discardBtn').addEventListener('click', () => { pending = null; show('home'); });
 
-// ---- ねる前の呼吸（音だけでガイド。音声ファイルにして再生するので、画面をロックしても続く） ----
-const SL = { dur: 5, pace: '4-6' };
-try { Object.assign(SL, JSON.parse(localStorage.getItem(KEY + '.sleep')) || {}); } catch (e) {}
-const SR = 22050, LEAD = 4;
-let slUrl = null, slKey = '', slRaf = 0;
-const slAud = new Audio(); slAud.preload = 'auto'; slAud.setAttribute('playsinline', '');
-function slPaint() {
-  for (const [id, k] of [['#slDur', 'dur'], ['#slPace', 'pace']]) for (const b of $(id).children) b.setAttribute('aria-pressed', String(b.dataset.v) === String(SL[k]));
-}
-// 1セッション分の音を作る：吸うとき少し高く大きく、吐くとき低く小さく。最後はゆっくり消える
-async function slRender() {
-  const [inh, exh] = SL.pace.split('-').map(Number), cyc = inh + exh, body = SL.dur * 60, len = LEAD + body + 2;
-  const O = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-  const ctx = new O(1, Math.ceil(len * SR), SR);
-  // 波の音：ノイズを、吸うとき明るく大きく、吐くときこもって小さく
-  const nb = ctx.createBuffer(1, SR * 2, SR), nd = nb.getChannelData(0);
-  let b0 = 0, b1 = 0, b2 = 0;
-  for (let i = 0; i < nd.length; i++) { const w = Math.random() * 2 - 1; b0 = 0.99765 * b0 + w * 0.099; b1 = 0.963 * b1 + w * 0.2965; b2 = 0.57 * b2 + w * 1.0527; nd[i] = (b0 + b1 + b2 + w * 0.1848) * 0.2; }
-  const src = ctx.createBufferSource(); src.buffer = nb; src.loop = true;
-  const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 0.7; lp.frequency.value = 300;
-  const g = ctx.createGain(); g.gain.value = 0;
-  src.connect(lp); lp.connect(g); g.connect(ctx.destination); src.start(0);
-  // 吸う：昇っていくやわらかい音（倍音を少し足して、スマホのスピーカーでも聞こえるように）
-  const tg = ctx.createGain(); tg.gain.value = 0; const tf = ctx.createBiquadFilter(); tf.type = 'lowpass'; tf.frequency.value = 2400;
-  tf.connect(tg); tg.connect(ctx.destination);
-  const tones = [[1, 1], [2, 0.35], [3, 0.12]].map(([m, a]) => { const o = ctx.createOscillator(); o.type = 'sine'; const og = ctx.createGain(); og.gain.value = a; o.connect(og); og.connect(tf); o.start(0); return { o, m }; });
-  g.gain.setValueAtTime(0, 0); tg.gain.setValueAtTime(0, 0);
-  for (let t = 0; t < body; t += cyc) {
-    const s = LEAD + t, e = s + inh, left = body - t, vol = (1 - 0.35 * t / body) * Math.min(1, left / 25);
-    // 吸う（s → e）：音が低いところから昇る。波は静か
-    tg.gain.linearRampToValueAtTime(0, s); tg.gain.linearRampToValueAtTime(0.32 * vol, s + inh * 0.35); tg.gain.linearRampToValueAtTime(0.32 * vol, e - 0.25); tg.gain.linearRampToValueAtTime(0, e + 0.35);
-    for (const { o, m } of tones) { o.frequency.setValueAtTime(262 * m, s); o.frequency.exponentialRampToValueAtTime(392 * m, e); }
-    g.gain.linearRampToValueAtTime(0, s); g.gain.linearRampToValueAtTime(0, e - 0.1);
-    // 吐く（e → s+cyc）：波がザーッと寄せて、だんだん引く
-    g.gain.linearRampToValueAtTime(1 * vol, e + 0.6); g.gain.linearRampToValueAtTime(0, s + cyc - 0.05);
-    lp.frequency.setValueAtTime(2000, e); lp.frequency.exponentialRampToValueAtTime(250, s + cyc);
-  }
-  g.gain.linearRampToValueAtTime(0, LEAD + body + 1); tg.gain.linearRampToValueAtTime(0, LEAD + body + 1);
-  const buf = await ctx.startRendering(), d = buf.getChannelData(0);
-  let pk = 0; for (let i = 0; i < d.length; i++) { const x = Math.abs(d[i]); if (x > pk) pk = x; }
-  const k = pk ? 0.85 / pk : 1;
-  const ab = new ArrayBuffer(44 + d.length * 2), v = new DataView(ab), w = (o2, str) => { for (let i = 0; i < str.length; i++) v.setUint8(o2 + i, str.charCodeAt(i)); };
-  w(0, 'RIFF'); v.setUint32(4, 36 + d.length * 2, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
-  v.setUint32(24, SR, true); v.setUint32(28, SR * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, d.length * 2, true);
-  for (let i = 0; i < d.length; i++) v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, d[i] * k)) * 32767, true);
-  return URL.createObjectURL(new Blob([ab], { type: 'audio/wav' }));
-}
-function slPrepare() {
-  const k = SL.dur + '|' + SL.pace;
-  if (k === slKey && slUrl) return;
-  slKey = k; $('#slStart').textContent = '準備中…'; $('#slStart').disabled = true;
-  slRender().then(url => {
-    if (slKey !== k) { URL.revokeObjectURL(url); return; }
-    if (slUrl) URL.revokeObjectURL(slUrl);
-    slUrl = url; slAud.src = url; slAud.load();
-    $('#slStart').textContent = 'はじめる'; $('#slStart').disabled = false;
-  }).catch(() => { $('#slStart').textContent = 'この端末では音を作れませんでした'; });
-}
-for (const [id, k] of [['#slDur', 'dur'], ['#slPace', 'pace']]) $(id).addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return;
-  SL[k] = k === 'pace' ? b.dataset.v : +b.dataset.v; slPaint(); slPrepare();
-  try { localStorage.setItem(KEY + '.sleep', JSON.stringify(SL)); } catch (er) {}
-});
-function slOpen() { slPaint(); $('#slSetup').classList.remove('hide'); $('#slRun').classList.add('hide'); $('#sleep').classList.remove('hide'); slPrepare(); }
-function slStop() { slAud.pause(); cancelAnimationFrame(slRaf); }
-function slStart() {
-  if (!slUrl) return;
-  clearTimeout(slTestT); $('#slTest').textContent = '音のテスト';
-  const [inh, exh] = SL.pace.split('-').map(Number), cyc = inh + exh;
-  slAud.currentTime = 0; slAud.play().catch(() => { $('#slTxt').textContent = '音を再生できませんでした。マナーモードや音量を確かめて、もう一度試してね'; });
-  if ('mediaSession' in navigator) try { navigator.mediaSession.metadata = new MediaMetadata({ title: 'ねる前の呼吸', artist: `${SL.dur}分・吸う${inh}秒 吐く${exh}秒` }); } catch (e) {}
-  $('#slSetup').classList.add('hide'); $('#slRun').classList.remove('hide');
-  const tick = () => {
-    const t = slAud.currentTime - LEAD, body = SL.dur * 60;
-    if (t < 0) { $('#slTxt').textContent = '画面を消して、目を閉じてOK'; $('#slLeft').textContent = ''; $('#slOrb').style.transform = 'scale(.55)'; }
-    else if (t < body) {
-      const ph = t % cyc, inP = ph < inh, k = inP ? ph / inh : 1 - (ph - inh) / exh;
-      $('#slOrb').style.transform = `scale(${(0.55 + 0.45 * (0.5 - Math.cos(Math.PI * k) / 2)).toFixed(3)})`;
-      $('#slTxt').textContent = inP ? '吸って' : '吐いて';
-      $('#slLeft').textContent = `のこり ${Math.ceil((body - t) / 60)}分`;
-    } else { $('#slTxt').textContent = 'おやすみ'; $('#slLeft').textContent = ''; }
-    if (!slAud.ended && !slAud.paused) slRaf = requestAnimationFrame(tick);
-  };
-  slAud.onplaying = () => { cancelAnimationFrame(slRaf); tick(); };
-  slAud.onended = () => { $('#slTxt').textContent = 'おやすみ'; $('#slLeft').textContent = ''; };
-}
-$('#sleepBtn').addEventListener('click', slOpen);
-$('#slBack').addEventListener('click', () => { slStop(); $('#sleep').classList.add('hide'); });
-$('#slStart').addEventListener('click', slStart);
-let slTestT = 0;
-$('#slTest').addEventListener('click', () => {
-  if (!slUrl) return;
-  clearTimeout(slTestT);
-  if (!slAud.paused) { slAud.pause(); $('#slTest').textContent = '音のテスト'; return; }
-  slAud.currentTime = LEAD; slAud.play().then(() => { $('#slTest').textContent = 'テストを止める'; }).catch(() => { $('#slTest').textContent = '再生できませんでした'; });
-  slTestT = setTimeout(() => { slAud.pause(); $('#slTest').textContent = '音のテスト'; }, 11000);
-});
-$('#slStop').addEventListener('click', () => { slStop(); slOpen(); });
-
 paintSeg(); renderAll();
 if (window.DEMO) window.__app = {
   setHist(h) { hist = h; renderAll(); setTab(tab); },
-  personal, okEntries, show, setTab, bandOf, sleepAudio: () => slAud, sleepUrl: () => slUrl,
+  personal, okEntries, show, setTab, bandOf,
   result(p) { pending = Object.assign({ t: Date.now(), tag: '', conds: [], body: {}, memo: '', mode, dur: 60 }, p); showResult(); },
   measure(sec) {
     const keep = dur; dur = sec; show('measure');

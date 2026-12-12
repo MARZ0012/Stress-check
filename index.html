@@ -4,40 +4,59 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>自律神経チェック</title>
+<meta name="claude:search" content="指先をスマホのカメラに当てて心拍のゆらぎ（HRV・RMSSD）を測り、自律神経の状態の目安を5段階の色で表示するアプリ。体チェックや場面のタグをつけて記録し、推移グラフや場面別の平均で自分のパターンを分析できる。">
 <meta name="theme-color" content="#ffffff">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#12141c);--ink:light-dark(#1b1d2a,#eceef5);--sub:light-dark(#5d6275,#a3a8bb);--line:light-dark(#e6e7ee,#2a2d3a);--card:light-dark(#f4f5f9,#1b1e29);--acc:#ff5d4d;--calm:light-dark(#2f7f86,#6fc3c9)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#12141c);--ink:light-dark(#1b1d2a,#eceef5);--sub:light-dark(#5d6275,#a3a8bb);--line:light-dark(#e6e7ee,#2a2d3a);--card:light-dark(#f4f5f9,#1b1e29);--acc:#ff5d4d;--calm:light-dark(#2f7f86,#6fc3c9);--tense:#ff5d4d;--relax:light-dark(#2f9e6e,#5fd09d)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans",system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-main{max-width:560px;margin:0 auto;padding:20px 18px 48px}
+main{max-width:560px;margin:0 auto;padding:16px 18px 56px}
 h1{font-size:30px;line-height:1.15;margin:8px 0 4px}
-h2{font-size:20px;margin:36px 0 10px}
+h2{font-size:20px;margin:32px 0 8px}
 p{margin:0 0 10px}
 .sub{color:var(--sub);font-size:14px}
 button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:999px;min-height:44px;padding:0 18px;background:var(--card)}
 button:focus-visible,input:focus-visible{outline:3px solid var(--calm);outline-offset:2px}
 input{font:inherit;font-size:16px;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%}
 .hide{display:none!important}
+.card{background:var(--card);border-radius:20px;padding:16px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
-<!-- HOME -->
+<!-- HOME (tabs) -->
 <main id="home">
 <style>
-.hero{display:grid;place-items:center;padding:28px 0 8px}
-.ring{position:relative;width:min(64vw,240px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#ff5d4d 0 46%,#ff8a7d 47% 100%);color:#fff;font-size:22px;font-weight:700;box-shadow:0 12px 40px rgba(255,93,77,.35)}
+.tabs{display:flex;gap:6px;background:var(--card);border-radius:999px;padding:4px;margin:14px 0 4px;position:sticky;top:6px;z-index:2}
+.tabs button{flex:1;background:none;font-weight:700;font-size:15px}
+.tabs button[aria-selected=true]{background:var(--bg);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+</style>
+<h1>自律神経チェック</h1>
+<div class="tabs" role="tablist" id="tabs">
+<button role="tab" data-v="m" aria-selected="true">はかる</button>
+<button role="tab" data-v="a" aria-selected="false">分析</button>
+<button role="tab" data-v="r" aria-selected="false">記録</button>
+</div>
+
+<section id="tabM">
+<style>
+.hero{display:grid;place-items:center;padding:30px 0 10px}
+.ring{position:relative;width:min(60vw,230px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#ff5d4d 0 46%,#ff8a7d 47% 100%);color:#fff;font-size:22px;font-weight:700;box-shadow:0 12px 40px rgba(255,93,77,.35)}
 .ring::before,.ring::after{content:"";position:absolute;inset:-14px;border-radius:50%;border:2px solid rgba(255,93,77,.35);animation:beat 1.6s ease-out infinite}
 .ring::after{animation-delay:.8s}
 @keyframes beat{0%{transform:scale(.92);opacity:1}100%{transform:scale(1.18);opacity:0}}
 .ring span{display:block;text-align:center;line-height:1.3}
 .ring small{display:block;font-size:14px;font-weight:500;opacity:.9}
+.coach{margin:14px 0 0;font-size:16px;font-weight:700;line-height:1.55;padding-left:14px;border-left:4px solid var(--acc)}
+.coach span{display:block;font-size:12px;color:var(--acc);font-weight:700}
+.last{display:flex;align-items:center;gap:12px;margin:8px 0}
+.last .dot{width:12px;height:12px;border-radius:50%;flex:none}
 .seg{display:flex;gap:6px;background:var(--card);border-radius:999px;padding:4px;margin:6px 0}
-.seg button{flex:1;background:none;font-size:14px;padding:0 8px}
+.seg button{flex:1;background:none;font-size:14px;padding:0 8px;line-height:1.3}
 .seg button[aria-pressed=true]{background:var(--bg);box-shadow:0 1px 4px rgba(0,0,0,.12);font-weight:700}
 .lbl{font-size:14px;color:var(--sub);margin:18px 0 2px}
 details{background:var(--card);border-radius:16px;padding:12px 16px;margin-top:12px}
@@ -45,61 +64,147 @@ summary{cursor:pointer;font-weight:700;min-height:28px}
 details ol,details ul{padding-left:1.3em;margin:8px 0 4px}
 details li{margin:4px 0}
 </style>
-<h1>自律神経チェック</h1>
-<p class="sub">指先の血流から心拍のゆらぎを読み取って、いまの自律神経の状態の目安を出します。</p>
+<p class="coach" id="coach"></p>
 <div class="hero"><button class="ring" id="go" aria-label="測定をはじめる"><span>はかる<small id="durLbl">60秒</small></span></button></div>
+<div class="last card hide" id="lastBox"><span class="dot" id="lastDot"></span><div><div class="sub" id="lastWhen"></div><b id="lastTxt"></b></div></div>
 <div class="lbl">ライトの使い方</div>
 <div class="seg" id="modeSeg">
 <button data-v="front">インカメラ＋画面ライト<br><span class="sub">iPhone向け</span></button>
 <button data-v="rear">背面カメラ＋フラッシュ<br><span class="sub">Android向け</span></button>
 </div>
 <div class="lbl">測定時間</div>
-<div class="seg" id="durSeg">
-<button data-v="60">60秒</button><button data-v="120">120秒（より安定）</button>
-</div>
-<details id="howFront">
-<summary>じょうずに測るコツ</summary>
-<ol id="tips"></ol>
-</details>
+<div class="seg" id="durSeg"><button data-v="60">60秒</button><button data-v="120">120秒（より安定）</button></div>
+<details><summary>じょうずに測るコツ</summary><ol id="tips"></ol></details>
 <details>
 <summary>数字の見かた</summary>
 <ul>
-<li><b>ゆらぎ（RMSSD）</b>：心拍と心拍の間隔が、どれくらい細かく揺れているか。副交感神経（休む・ゆるむ神経）がよく働いていると大きくなりやすい</li>
-<li>緊張、疲れ、寝不足、カフェインやお酒のあとは小さくなりやすい</li>
-<li>年齢や体質で個人差がとても大きいので、他の人とは比べずに「いつもの自分」と比べてね</li>
-<li>毎日だいたい同じ時間（たとえば朝起きてすぐ、座って）に測ると変化がわかりやすい</li>
+<li><b>ゆらぎ（RMSSD）</b>：心拍と心拍の間隔の、細かな揺れの大きさ。休む神経（副交感神経）がよく働いていると大きくなりやすい</li>
+<li>緊張、集中のスイッチ、疲れ、寝不足、カフェインやお酒のあとは小さくなりやすい</li>
+<li>年齢や体質で個人差がとても大きい。3日分（5回以上）の記録がたまると、目安は「いつものあなた」基準に切り替わるよ</li>
+<li>「いつものあなた」は直近14日分の記録から作る。1日に何回測っても、その日の平均を1日分として数えるから、たくさん測った日に引っぱられないよ</li>
+<li>朝起きてすぐの1回を毎日の基準にして、気になる場面では何回測ってもOK。時刻と時間帯は自動で記録されるよ</li>
+<li>目安は、同じ時間帯の記録が3日分たまると「その時間帯のいつものあなた」と比べるようになる（朝は朝と、夜は夜と）</li>
 <li>医療機器ではありません。体調が気になるときは医療機関に相談してね</li>
 </ul>
 </details>
+<p id="err" class="hide" style="margin-top:20px;color:var(--acc);font-weight:700"></p>
+</section>
 
-<h2>記録</h2>
-<div id="histEmpty" class="sub">まだ記録はありません。</div>
-<div id="histWrap" class="hide">
+<section id="tabA" class="hide">
 <style>
-.chart{display:flex;align-items:flex-end;gap:4px;height:120px;padding:8px 0;border-bottom:1px solid var(--line);position:relative}
-.chart i{flex:1;background:var(--calm);border-radius:6px 6px 2px 2px;min-height:4px;opacity:.85}
-.chart i.last{background:var(--acc);opacity:1}
-.avg{position:absolute;left:0;right:0;border-top:2px dashed var(--sub);opacity:.6}
-.list{list-style:none;padding:0;margin:12px 0}
-.list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 0;border-bottom:1px solid var(--line)}
+#tabA h2{margin:30px 0 2px}
+#tabA .how{font-size:13px;color:var(--sub);margin:0 0 10px}
+.ins{list-style:none;padding:0;margin:0}
+.ins li{padding:10px 0 10px 32px;position:relative;border-bottom:1px solid var(--line)}
+.ins li:last-child{border:0}
+.ins li b{position:absolute;left:0;top:11px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:13px;color:#fff;background:var(--calm)}
+.ins li.t b{background:var(--tense)}
+.ins li.r b{background:var(--relax)}
+#trend{width:100%;height:210px;display:block;margin-top:6px;touch-action:manipulation}
+.tipline{margin:4px 0 2px;font-size:15px;font-weight:700;min-height:24px}
+.tipline i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.empty{color:var(--sub);font-size:14px;padding:8px 0}
+.split{display:grid;gap:12px}
+.split .row{display:grid;grid-template-columns:4em minmax(0,1fr);align-items:center;gap:8px;font-size:12px;color:var(--sub);line-height:1.3}
+.split .bar{position:relative;height:30px}
+.split .bar i{position:absolute;top:0;bottom:0;display:grid;place-items:center;font-size:12px;font-weight:700;font-style:normal;border-left:2px solid var(--bg)}
+.split .bar i:first-child{border-radius:6px 0 0 6px}
+.split .mid{position:absolute;left:50%;top:-6px;bottom:-6px;border-left:2px dashed var(--ink);opacity:.55;z-index:0}
+.split .bar i{z-index:1}
+.keys{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--sub);margin-top:10px}
+.keys span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;background:var(--k);box-shadow:inset 0 0 0 1px var(--kb)}
+#clock{width:100%;max-width:340px;display:block;margin:0 auto}
+.div{display:grid;gap:10px}
+.div .r{display:grid;grid-template-columns:6.5em minmax(0,1fr);align-items:center;gap:8px}
+.div .l{font-size:14px;line-height:1.3}
+.div .l small{display:block;font-size:12px;color:var(--sub)}
+.div .t{position:relative;height:26px}
+.div .t::before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;border-left:2px solid var(--ink);opacity:.35}
+.div .t i{position:absolute;top:4px;bottom:4px;border-radius:4px}
+.div .t em{position:absolute;top:3px;font-size:13px;font-weight:700;font-style:normal;white-space:nowrap}
+.div .ax{display:flex;justify-content:space-between;font-size:12px;color:var(--sub);padding-left:calc(6.5em + 8px)}
+.db{display:grid;gap:16px}
+.db .r{display:grid;grid-template-columns:3.6em minmax(0,1fr) 4.2em;align-items:center;gap:10px}
+.db .l{font-weight:700;font-size:15px}
+.db .t{position:relative;height:38px}
+.db .t::before{content:"";position:absolute;left:0;right:0;top:14px;border-top:1px solid var(--line)}
+.db .seg2{position:absolute;top:12px;height:4px;background:color-mix(in srgb,var(--ink) 25%,transparent);border-radius:2px}
+.db .dot{position:absolute;top:14px;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;border:2px solid var(--bg)}
+.db .dot span{position:absolute;top:15px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--sub);white-space:nowrap}
+.db .d{font-size:15px;font-weight:700;text-align:right;line-height:1.2}
+.db .d small{display:block;font-size:11px;color:var(--sub);font-weight:500}
+.db .ax{display:grid;grid-template-columns:3.6em minmax(0,1fr) 4.2em;gap:10px;font-size:12px;color:var(--sub)}
+.db .ax div{display:flex;justify-content:space-between}
+.tiles2{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.ct{background:var(--card);border-radius:18px;padding:12px 14px}
+.ct .nm{font-size:14px;font-weight:700}
+.ct .big{font-size:30px;font-weight:700;line-height:1.2;display:flex;align-items:center;gap:6px}
+.ct .ar{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:15px;color:#fff;flex:none}
+.ct .sm{font-size:12px;color:var(--sub);line-height:1.5}
+.ct.off{opacity:.6}
+</style>
+<h2>ゆらぎの推移</h2>
+<div class="seg" id="trendSeg"><button data-v="each">毎回</button><button data-v="day">1日ごと＋7日平均</button></div>
+<svg id="trend" role="img" aria-label="RMSSDの推移"></svg>
+<p class="tipline" id="trendTip"></p>
+<p class="sub" id="trendCap"></p>
+
+<h2>わかってきたこと</h2>
+<div class="card"><ul class="ins" id="insights"></ul></div>
+
+<h2>目安の内訳</h2>
+<div class="split" id="split"></div>
+<div class="keys" id="splitKeys"></div>
+
+<h2>1日の時計</h2>
+<svg id="clock" role="img" aria-label="時間帯ごとの平均"></svg>
+
+<h2>場面ごとの差</h2>
+<div class="div" id="sceneDiv"></div>
+
+<h2>体の状態とゆらぎ</h2>
+<p class="how"><span style="color:var(--tense)">●</span> 力んでいた　<span style="color:var(--relax)">●</span> ゆるんでいた</p>
+<div class="db" id="bodyDb"></div>
+
+<h2>コンディションの影響</h2>
+<div class="tiles2" id="condTiles"></div>
+</section>
+
+<section id="tabR" class="hide">
+<style>
+.list{list-style:none;padding:0;margin:8px 0}
+.list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:12px 0;border-bottom:1px solid var(--line)}
 .list b{font-size:18px}
-.list .when{font-size:14px;color:var(--sub)}
+.chip{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;color:#fff;margin-right:4px}
 .tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .tools button{font-size:14px}
+.calh{display:flex;align-items:center;justify-content:space-between;margin-top:22px}
+.calh h2{margin:0}
+.calh button{width:44px;padding:0;font-size:22px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:10px 0 6px;text-align:center}
+.cal .w{font-size:12px;color:var(--sub)}
+.cal button{min-height:46px;padding:0;border-radius:12px;background:none;display:grid;place-items:center;position:relative;font-size:14px}
+.cal button .d{width:32px;height:32px;border-radius:50%;display:grid;place-items:center}
+.cal button.has .d{color:#fff;font-weight:700}
+.cal button .c{position:absolute;right:2px;top:0;font-size:10px;color:var(--sub)}
+.cal button.today .d{outline:2px solid var(--ink);outline-offset:1px}
+.cal button.sel{background:var(--card)}
+.cal span.e{min-height:46px}
+.calf{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--card);border-radius:14px;padding:6px 6px 6px 14px;margin:6px 0}
 </style>
-<p class="sub" id="chartCap"></p>
-<div class="chart" id="chart"></div>
+<div class="calh"><button id="calPrev" aria-label="前の月">‹</button><h2 id="calTitle"></h2><button id="calNext" aria-label="次の月">›</button></div>
+<div class="cal" id="cal"></div>
+<div class="calf hide" id="calFilter"><b id="calFilterTxt"></b><button id="calAll">すべて表示</button></div>
+<h2>記録</h2>
+<div id="histEmpty" class="sub">まだ記録はありません。</div>
 <ul class="list" id="list"></ul>
-<div class="tools">
-<button id="copyBtn">記録をコピー（CSV）</button>
-<button id="clearBtn">記録をすべて消す</button>
-</div>
+<button id="more" class="hide" style="width:100%;margin-bottom:8px">もっと見る</button>
+<div class="tools"><button id="copyBtn">記録をコピー（CSV）</button><button id="clearBtn">記録をすべて消す</button></div>
 <div id="clearAsk" class="hide" style="margin-top:10px">
 <p>本当にすべての記録を消しますか？</p>
 <div class="tools"><button id="clearYes" style="background:var(--acc);color:#fff">消す</button><button id="clearNo">やめる</button></div>
 </div>
-</div>
-<p id="err" class="hide" style="margin-top:20px;color:var(--acc);font-weight:700"></p>
+</section>
 </main>
 
 <!-- MEASURE -->
@@ -128,34 +233,59 @@ details li{margin:4px 0}
 <!-- RESULT -->
 <main id="result" class="hide">
 <style>
-.big{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:16px 0}
-.tile{background:var(--card);border-radius:20px;padding:16px}
-.tile .n{font-size:44px;font-weight:700;line-height:1.1}
-.tile .u{font-size:14px;color:var(--sub);margin-left:4px;font-weight:500}
-.tile .k{font-size:14px;color:var(--sub)}
-.tile.main{grid-column:1/-1;background:var(--calm);color:#fff}
-.tile.main .k,.tile.main .u{color:rgba(255,255,255,.85)}
-.cmp{font-size:17px;font-weight:700;margin-top:6px}
+.zone{border-radius:24px;padding:18px;color:#fff;margin:14px 0}
+.zone .zl{font-size:26px;font-weight:700;line-height:1.2}
+.zone .n{font-size:46px;font-weight:700;line-height:1.1;margin-top:6px}
+.zone .u{font-size:14px;opacity:.85;margin-left:4px}
+.zone .k{font-size:13px;opacity:.85}
+.gauge{position:relative;height:12px;border-radius:6px;margin:14px 0 4px;background:linear-gradient(90deg,#d9412f,#f0a53a,#b4d4ef,#3aa877,#1d6f8a);box-shadow:0 0 0 2px rgba(255,255,255,.6)}
+.gauge .mk{position:absolute;top:-5px;width:22px;height:22px;border-radius:50%;background:#fff;border:4px solid #1b1d2a;transform:translateX(-50%)}
+.gl{display:flex;justify-content:space-between;font-size:12px;opacity:.9}
+.adv{background:color-mix(in srgb,currentColor 14%,transparent);border-radius:14px;padding:10px 12px;margin-top:12px;font-size:15px}
+.basis{font-size:13px;opacity:.85;margin-top:8px}
+.tiles{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.tile .n{font-size:34px;font-weight:700;line-height:1.1}
+.tile .u{font-size:13px;color:var(--sub);margin-left:3px}
+.tile .k{font-size:13px;color:var(--sub)}
 .warn{background:light-dark(#fff0ee,#3a1f1c);color:light-dark(#a3271a,#ffb3a9);border-radius:14px;padding:10px 14px;font-size:14px;margin:8px 0}
+.body{display:grid;gap:8px;margin-top:8px}
+.brow{display:grid;grid-template-columns:4.2em minmax(0,1fr);align-items:center;gap:8px}
+.brow b{font-size:15px}
+.brow .seg{margin:0}
+.brow .seg button{min-height:40px;font-size:13px}
+.brow .seg button[aria-pressed=true].t{background:var(--tense);color:#fff}
+.brow .seg button[aria-pressed=true].r{background:var(--relax);color:#fff}
 .tags{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
 .tags button{font-size:14px}
 .tags button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.acts{display:flex;gap:10px;margin-top:18px}
+.acts{display:flex;gap:10px;margin-top:20px}
 .acts button{flex:1}
 #saveBtn{background:var(--acc);color:#fff;font-weight:700}
 </style>
 <h1>測定結果</h1>
 <p class="sub" id="resWhen"></p>
 <div id="resWarn" class="warn hide"></div>
-<div class="big">
-<div class="tile main"><div class="k">ゆらぎ（RMSSD）・休む神経の働きの目安</div><div><span class="n" id="rRm">--</span><span class="u">ms</span></div><div class="cmp" id="rCmp"></div></div>
-<div class="tile"><div class="k">心拍数</div><span class="n" id="rHr">--</span><span class="u">拍/分</span></div>
-<div class="tile"><div class="k">SDNN（全体のゆらぎ）</div><span class="n" id="rSd">--</span><span class="u">ms</span></div>
+<div class="zone" id="zone">
+<div class="k">いまのあなた</div>
+<div class="zl" id="zLabel">--</div>
+<div><span class="n" id="rRm">--</span><span class="u">ms ゆらぎ（RMSSD）</span></div>
+<div class="gauge"><div class="mk" id="zMk"></div></div>
+<div class="gl"><span>張りつめ</span><span>いつも通り</span><span>ゆるみ</span></div>
+<div class="adv" id="zAdv"></div>
+<div class="basis" id="zBasis"></div>
 </div>
-<p class="sub" id="rBeats"></p>
-<div class="lbl">いつ測った？（任意）</div>
+<div class="tiles">
+<div class="tile card"><div class="k">心拍数</div><span class="n" id="rHr">--</span><span class="u">拍/分</span><div class="k" id="rHrCmp"></div></div>
+<div class="tile card"><div class="k">SDNN（全体のゆらぎ）</div><span class="n" id="rSd">--</span><span class="u">ms</span></div>
+</div>
+<p class="sub" id="rBeats" style="margin-top:8px"></p>
+<h2>体チェック</h2>
+<div class="body" id="bodyBox"></div>
+<h2>どんな場面？</h2>
 <div class="tags" id="tagBox"></div>
-<input id="memo" placeholder="メモ（例：プレゼン前、よく寝た）" maxlength="60">
+<h2>コンディション</h2>
+<div class="tags" id="condBox"></div>
+<input id="memo" placeholder="メモ（例：ピッチ前、よく寝た）" maxlength="60" style="margin-top:6px">
 <div class="acts"><button id="discardBtn">保存しない</button><button id="saveBtn">記録する</button></div>
 </main>
 
@@ -291,13 +421,74 @@ let hist = load();
 const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 let mode = isIOS ? 'front' : 'rear', dur = 60;
 try { const p = JSON.parse(localStorage.getItem(KEY + '.prefs')); if (p) { mode = p.mode || mode; dur = p.dur || dur; } } catch (e) {}
-const TAGS = ['朝起きて', '仕事中', '仕事のあと', '寝る前', '緊張する前'];
+
+const SCENES = ['朝起きて', '集中したあと', '人と話す前', '緊張する前', 'ひと息ついて', '寝る前'];
+const CONDS = ['鼻づまり', '寝不足', 'カフェインのあと', '疲れてる', 'イライラした', 'びっくりした', '生理前', '生理中'];
+const BANDS = [{ k: '朝', f: 5, t: 10 }, { k: '昼', f: 10, t: 15 }, { k: '夕方', f: 15, t: 19 }, { k: '夜', f: 19, t: 24 }, { k: '深夜', f: 0, t: 5 }];
+const bandOf = t => { const h = new Date(t).getHours(); return (BANDS.find(b => h >= b.f && h < b.t) || BANDS[4]).k; };
+const dayKey = t => { const d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const hm = t => { const d = new Date(t); return d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); };
+const BODY = [
+  { k: 'jaw', l: 'あご', t: '噛みしめてた', r: '歯が離れてた' },
+  { k: 'mouth', l: '口周り', t: 'すぼまってた', r: 'ゆるんでた' },
+  { k: 'sh', l: '肩', t: '上がってた', r: '下りてた' },
+  { k: 'br', l: '呼吸', t: '浅い・止めてた', r: 'ゆったり' },
+  { k: 'tg', l: '舌', t: '下にあった', r: '上あごにあった' }
+];
 const TIPS = {
   front: ['画面の明るさを最大にする', 'スマホを机に置いて、手を安定させる', '人差し指の腹で、インカメラと、そのすぐ下の画面をそっと覆う（画面の光が指を照らすよ）', '押しつけない。触れるくらいでOK', '指が冷たいときは温めてから', '測っているあいだは話さず、ふつうに呼吸する'],
   rear: ['人差し指の腹で、背面カメラとフラッシュの両方をそっと覆う', '押しつけない。触れるくらいでOK', '腕を机に置いて安定させる', '指が冷たいときは温めてから', '測っているあいだは話さず、ふつうに呼吸する']
 };
 const fmtDate = t => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const mean = a => a.reduce((s, v) => s + v, 0) / a.length;
+const sdv = a => { const m = mean(a); return Math.sqrt(a.reduce((s, v) => s + (v - m) ** 2, 0) / Math.max(1, a.length - 1)); };
+
+// ---- zones ----
+const ZONES = [
+  { k: '張りつめている', c: '#d9412f', fg: '#fff', bd: '#d9412f', adv: '集中や緊張のスイッチが強く入っているか、疲れがたまっているサインかも。あごを落として歯を離す、舌を上あごへ、長く吐く呼吸を3回。' },
+  { k: '少し張りつめ気味', c: '#f0a53a', fg: '#1b1d2a', bd: '#f0a53a', adv: 'がんばるモードが少し入っているみたい。あごと肩をチェックして、ゆるめてみて。' },
+  { k: 'いつものペース', c: '#b4d4ef', fg: '#173e60', bd: '#88b5db', adv: 'いつものあなたの状態。このまま、走る区間と歩く区間を選んでいこう。' },
+  { k: 'ゆるんでいる', c: '#3aa877', fg: '#fff', bd: '#3aa877', adv: '休む神経がよく働いているサイン。体がちゃんと回復できているよ。' },
+  { k: 'しっかりゆるんでいる', c: '#1d6f8a', fg: '#fff', bd: '#1d6f8a', adv: 'かなりリラックスできている状態。いまの過ごし方を覚えておくと、回復のヒントになるよ。' }
+];
+const okEntries = () => hist.filter(h => h.ok && isFinite(h.rmssd) && h.rmssd > 0).sort((p, q) => q.t - p.t);
+const NEED_D = 3, NEED_N = 5, WIN_D = 14;
+// 1日を1日分として数える重み（その日にn回測ったら、1回あたり1/n）
+function dayW(list) { const c = {}; for (const h of list) { const k = dayKey(h.t); c[k] = (c[k] || 0) + 1; } return list.map(h => 1 / c[dayKey(h.t)]); }
+function wStats(list, f) {
+  const w = dayW(list), v = list.map(f), W = w.reduce((a, b) => a + b, 0);
+  const m = v.reduce((a, x, i) => a + w[i] * x, 0) / W;
+  const varr = v.reduce((a, x, i) => a + w[i] * (x - m) ** 2, 0) / W * (list.length / Math.max(1, list.length - 1));
+  return { m, sd: Math.sqrt(varr) };
+}
+const lastDays = (list, n) => { const d = [...new Set(list.map(h => dayKey(h.t)))].slice(0, n), set = new Set(d); return { a: list.filter(h => set.has(dayKey(h.t))), d: d.length }; };
+const progress = () => { const ok = okEntries(); return { d: new Set(ok.map(h => dayKey(h.t))).size, n: ok.length }; };
+const progText = () => { const p = progress(); return `いま${p.d}日分・${p.n}回`; };
+// band を渡すと、その時間帯の記録が3日分以上あれば同じ時間帯どうしで比べる
+function personal(band) {
+  const src = okEntries();
+  let use = null, isBand = false;
+  if (band) { const r = lastDays(src.filter(h => bandOf(h.t) === band), WIN_D); if (r.d >= NEED_D && r.a.length >= NEED_N) { use = r; isBand = true; } }
+  if (!use) { const r = lastDays(src, WIN_D); if (r.d >= NEED_D && r.a.length >= NEED_N) use = r; }
+  if (!use) return null;
+  const L = wStats(use.a, h => Math.log(h.rmssd));
+  return { m: L.m, sd: Math.max(0.12, L.sd), n: use.a.length, days: use.d, hr: wStats(use.a, h => h.hr).m, band: isBand ? band : null };
+}
+const zoneAt = h => zoneOf(h.rmssd, personal(bandOf(h.t)));
+// returns {z: index 0..4, pos: 0..100}
+function zoneOf(rm, ps) {
+  if (!isFinite(rm) || rm <= 0) return null;
+  if (ps) {
+    const z = (Math.log(rm) - ps.m) / ps.sd;
+    const i = z < -1 ? 0 : z < -0.5 ? 1 : z <= 0.5 ? 2 : z <= 1 ? 3 : 4;
+    return { i, pos: Math.min(97, Math.max(3, (z + 2) / 4 * 100)) };
+  }
+  // general rough guide (adults, at rest)
+  const i = rm < 18 ? 0 : rm < 28 ? 1 : rm <= 50 ? 2 : rm <= 75 ? 3 : 4;
+  const pos = (Math.log(rm) - Math.log(10)) / (Math.log(110) - Math.log(10)) * 100;
+  return { i, pos: Math.min(97, Math.max(3, pos)) };
+}
 
 function savePrefs() { try { localStorage.setItem(KEY + '.prefs', JSON.stringify({ mode, dur })); } catch (e) {} }
 function paintSeg() {
@@ -309,31 +500,261 @@ function paintSeg() {
 $('#modeSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; mode = b.dataset.v; savePrefs(); paintSeg(); });
 $('#durSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; dur = +b.dataset.v; savePrefs(); paintSeg(); });
 
-const okEntries = () => hist.filter(h => h.ok && isFinite(h.rmssd));
-function baseline(excludeNewest) {
-  const a = okEntries().slice(excludeNewest ? 1 : 0, (excludeNewest ? 1 : 0) + 10);
-  return a.length >= 3 ? a.reduce((s, h) => s + h.rmssd, 0) / a.length : null;
+// ---- tabs ----
+let tab = 'm';
+function setTab(v) {
+  tab = v;
+  for (const b of $('#tabs').children) b.setAttribute('aria-selected', b.dataset.v === v);
+  $('#tabM').classList.toggle('hide', v !== 'm'); $('#tabA').classList.toggle('hide', v !== 'a'); $('#tabR').classList.toggle('hide', v !== 'r');
+  if (v === 'a') renderAnalysis();
 }
-function renderHist() {
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setTab(b.dataset.v); });
+
+// ---- records ----
+function renderLast() {
+  const h = okEntries()[0];
+  $('#lastBox').classList.toggle('hide', !h);
+  if (!h) return;
+  const z = zoneAt(h);
+  $('#lastDot').style.background = ZONES[z.i].c; $('#lastDot').style.boxShadow = 'inset 0 0 0 1px ' + ZONES[z.i].bd;
+  $('#lastWhen').textContent = '前回 ' + fmtDate(h.t) + '・' + bandOf(h.t);
+  $('#lastTxt').textContent = `${ZONES[z.i].k}・${Math.round(h.rmssd)}ms`;
+}
+function renderList() {
   $('#histEmpty').classList.toggle('hide', hist.length > 0);
-  $('#histWrap').classList.toggle('hide', hist.length === 0);
-  if (!hist.length) return;
-  const pts = okEntries().slice(0, 14).reverse();
-  const mx = Math.max(10, ...pts.map(h => h.rmssd)) * 1.15;
-  const base = baseline(false);
-  $('#chart').innerHTML = pts.map((h, i) => `<i class="${i === pts.length - 1 ? 'last' : ''}" style="height:${(h.rmssd / mx * 100).toFixed(1)}%" title="${fmtDate(h.t)} ${Math.round(h.rmssd)}ms"></i>`).join('')
-    + (base ? `<div class="avg" style="bottom:${(base / mx * 100 + 0).toFixed(1)}%"></div>` : '');
-  $('#chartCap').textContent = pts.length ? `ゆらぎ（RMSSD）の推移・直近${pts.length}回` + (base ? `（点線＝いつもの平均 ${Math.round(base)}ms）` : '') : '';
-  $('#list').innerHTML = hist.slice(0, 40).map(h => `<li><div><div class="when">${fmtDate(h.t)}${h.tag ? '・' + esc(h.tag) : ''}${h.ok ? '' : '・信号不安定'}</div>${h.memo ? `<div class="sub">${esc(h.memo)}</div>` : ''}</div><div style="text-align:right"><b>${isFinite(h.rmssd) ? Math.round(h.rmssd) : '--'}</b> <span class="sub">ms</span><div class="sub">${Math.round(h.hr)}拍/分</div></div></li>`).join('');
+  const sorted = [...hist].sort((p, q) => q.t - p.t);
+  const rows = calSel ? sorted.filter(h => dayKey(h.t) === calSel) : sorted.slice(0, listMax);
+  $('#more').classList.toggle('hide', !!calSel || sorted.length <= listMax);
+  $('#calFilter').classList.toggle('hide', !calSel);
+  if (calSel) $('#calFilterTxt').textContent = `${+calSel.slice(5, 7)}/${+calSel.slice(8)} の記録（${rows.length}回）`;
+  $('#list').innerHTML = rows.map(h => {
+    const z = h.ok ? zoneAt(h) : null;
+    const tense = BODY.filter(b => h.body && h.body[b.k] === 1).map(b => b.l);
+    const meta = [h.tag, ...(h.conds || [])].filter(Boolean).map(esc).join('・');
+    return `<li><div><div class="sub">${fmtDate(h.t)}・${bandOf(h.t)}${meta ? '・' + meta : ''}</div>${z ? `<span class="chip" style="background:${ZONES[z.i].c};color:${ZONES[z.i].fg};box-shadow:inset 0 0 0 1px ${ZONES[z.i].bd}">${ZONES[z.i].k}</span>` : '<span class="chip" style="background:#8a8fa3">信号不安定</span>'}${tense.length ? `<span class="sub">力み：${tense.join('・')}</span>` : ''}${h.memo ? `<div class="sub">${esc(h.memo)}</div>` : ''}</div><div style="text-align:right"><b>${isFinite(h.rmssd) ? Math.round(h.rmssd) : '--'}</b> <span class="sub">ms</span><div class="sub">${Math.round(h.hr)}拍/分</div></div></li>`;
+  }).join('');
 }
+let listMax = 60;
+$('#more').addEventListener('click', () => { listMax += 60; renderList(); });
 $('#copyBtn').addEventListener('click', async () => {
-  const csv = ['日時,心拍数,RMSSD,SDNN,信号,タグ,メモ', ...hist.map(h => [new Date(h.t).toLocaleString('ja-JP'), Math.round(h.hr), Math.round(h.rmssd), Math.round(h.sdnn), h.ok ? '良' : '不安定', h.tag || '', (h.memo || '').replace(/[,\n]/g, ' ')].join(','))].join('\n');
-  try { await navigator.clipboard.writeText(csv); $('#copyBtn').textContent = 'コピーしました'; } catch (e) { $('#copyBtn').textContent = 'コピーできませんでした'; }
+  const head = ['日時', '時間帯', '心拍数', 'RMSSD', 'SDNN', '信号', '場面', 'コンディション', ...BODY.map(b => b.l), 'メモ'];
+  const rows = hist.map(h => [new Date(h.t).toLocaleString('ja-JP'), bandOf(h.t), Math.round(h.hr), Math.round(h.rmssd), Math.round(h.sdnn), h.ok ? '良' : '不安定', h.tag || '', (h.conds || []).join(' '), ...BODY.map(b => { const v = h.body && h.body[b.k]; return v === 1 ? b.t : v === 0 ? b.r : ''; }), (h.memo || '').replace(/[,\n]/g, ' ')].join(','));
+  try { await navigator.clipboard.writeText([head.join(','), ...rows].join('\n')); $('#copyBtn').textContent = 'コピーしました'; } catch (e) { $('#copyBtn').textContent = 'コピーできませんでした'; }
   setTimeout(() => $('#copyBtn').textContent = '記録をコピー（CSV）', 2000);
 });
 $('#clearBtn').addEventListener('click', () => $('#clearAsk').classList.remove('hide'));
 $('#clearNo').addEventListener('click', () => $('#clearAsk').classList.add('hide'));
-$('#clearYes').addEventListener('click', () => { hist = []; store(hist); $('#clearAsk').classList.add('hide'); renderHist(); });
+$('#clearYes').addEventListener('click', () => { hist = []; store(hist); $('#clearAsk').classList.add('hide'); renderAll(); });
+
+// ---- analysis ----
+const pct = (a, b) => Math.round((a - b) / b * 100);
+function groupAvg(list) { return list.length ? wStats(list, h => h.rmssd).m : NaN; }
+const nDays = list => new Set(list.map(h => dayKey(h.t))).size;
+const HRS = { '朝': '5〜10時', '昼': '10〜15時', '夕方': '15〜19時', '夜': '19〜24時', '深夜': '0〜5時' };
+let lastAnalysis = null;
+function renderAnalysis() {
+  const ok = okEntries(), ps = personal(), all = ok.length ? groupAvg(ok) : NaN, ins = [];
+  drawTrend();
+  // 目安の内訳：直近14日とその前の14日（1日を1日分として）
+  const cur = lastDays(ok, WIN_D), prevAll = lastDays(ok, WIN_D * 2).a.filter(h => !cur.a.includes(h));
+  const share = list => { const w = dayW(list), W = w.reduce((a, b) => a + b, 0), r = [0, 0, 0, 0, 0]; list.forEach((h, i) => { r[zoneAt(h).i] += w[i] / W; }); return r; };
+  const sides = list => { const r = share(list); return Math.max(r[0] + r[1] + r[2] / 2, r[4] + r[3] + r[2] / 2); };
+  let K = 1;
+  const barRow = (lab, list) => {
+    const r = share(list);
+    let x = 50 - (r[2] * 50 + r[1] * 100 + r[0] * 100) * K, h = '';
+    r.forEach((v, i) => { if (v > 0) h += `<i style="left:${x}%;width:${v * 100 * K}%;background:${ZONES[i].c};color:${ZONES[i].fg};box-shadow:inset 0 0 0 1px ${ZONES[i].bd}" title="${ZONES[i].k} ${Math.round(v * 100)}%">${v >= 0.09 ? Math.round(v * 100) + '%' : ''}</i>`; x += v * 100 * K; });
+    return `<div class="row"><span>${lab}<br>${nDays(list)}日</span><div class="bar">${h}<span class="mid"></span></div></div>`;
+  };
+  if (ps && cur.a.length) {
+    const hasPrev = nDays(prevAll) >= NEED_D;
+    K = 0.5 / Math.max(sides(cur.a), hasPrev ? sides(prevAll) : 0);
+    $('#split').innerHTML = barRow('直近', cur.a) + (hasPrev ? barRow('その前', prevAll) : '');
+    $('#splitKeys').innerHTML = ZONES.map(z => `<span style="--k:${z.c};--kb:${z.bd}">${z.k}</span>`).join('');
+    if (hasPrev) {
+      const a1 = share(cur.a), a0 = share(prevAll), d = Math.round((a1[0] + a1[1] - a0[0] - a0[1]) * 100);
+      if (Math.abs(d) >= 10) ins.push({ d, c: d > 0 ? 't' : 'r', s: d > 0 ? `張りつめ側の割合が、その前の2週間より${d}ポイント増えた` : `張りつめ側の割合が、その前の2週間より${-d}ポイント減った` });
+    }
+  } else { $('#split').innerHTML = `<div class="empty">3日分（5回以上）たまると出るよ（${progText()}）。</div>`; $('#splitKeys').innerHTML = ''; }
+  // 時間帯
+  const bd = BANDS.map(b => { const g = ok.filter(h => bandOf(h.t) === b.k); return { s: b.k, f: b.f, t: b.t, n: g.length, dd: nDays(g), v: groupAvg(g) }; });
+  if (ok.length >= 5) for (const x of bd) if (x.dd >= 2) { const d = pct(x.v, all); if (Math.abs(d) >= 12) ins.push({ d, c: d < 0 ? 't' : 'r', s: `${x.s}（${HRS[x.s]}）は、全体の平均より${Math.abs(d)}%${d < 0 ? '低い' : '高い'}` }); }
+  lastAnalysis = { bd, ps, ok };
+  drawClock();
+  // 場面：全体の平均からの差（左右に伸びる棒）
+  const sc = SCENES.map(s => { const g = ok.filter(h => h.tag === s); return { s, n: g.length, dd: nDays(g), v: groupAvg(g) }; }).filter(x => x.n);
+  if (sc.length && isFinite(all)) {
+    const rows = sc.map(x => ({ ...x, p: pct(x.v, all) })).sort((a, b) => b.p - a.p), mx = Math.max(20, ...rows.map(x => Math.abs(x.p)));
+    $('#sceneDiv').innerHTML = rows.map(x => {
+      const w = Math.abs(x.p) / mx * 40, pos = x.p >= 0;
+      return `<div class="r"><span class="l">${x.s}<small>${Math.round(x.v)}ms・${x.dd}日</small></span><div class="t"><i style="${pos ? 'left' : 'right'}:50%;width:${w}%;background:${pos ? 'var(--relax)' : 'var(--tense)'}"></i><em style="${pos ? 'left' : 'right'}:calc(${50 + w}% + 6px)">${pos ? '+' : '−'}${Math.abs(x.p)}%</em></div></div>`;
+    }).join('') + `<div class="ax"><span>張りつめ側</span><span>平均 ${Math.round(all)}ms</span><span>ゆるみ側</span></div>`;
+    for (const x of sc) if (x.dd >= 2 && ok.length >= 5) { const d = pct(x.v, all); if (Math.abs(d) >= 12) ins.push({ d, c: d < 0 ? 't' : 'r', s: `「${x.s}」は、全体の平均より${Math.abs(d)}%${d < 0 ? '低い' : '高い'}` }); }
+  } else $('#sceneDiv').innerHTML = '<div class="empty">記録のときに「どんな場面？」を選ぶと、ここに場面ごとの差が出るよ。</div>';
+  // 体：力んでいた／ゆるんでいたの2点を結ぶ（ダンベルチャート）
+  const br = BODY.map(b => { const t = ok.filter(h => h.body && h.body[b.k] === 1), r = ok.filter(h => h.body && h.body[b.k] === 0); return { b, t: groupAvg(t), dt: nDays(t), r: groupAvg(r), dr: nDays(r) }; }).filter(x => x.dt + x.dr);
+  if (br.length) {
+    const vs = br.flatMap(x => [x.t, x.r]).filter(isFinite);
+    let lo = Math.min(...vs), hi = Math.max(...vs); const pd = Math.max(5, (hi - lo) * 0.15);
+    lo = Math.max(0, Math.floor((lo - pd) / 5) * 5); hi = Math.ceil((hi + pd) / 5) * 5;
+    const X = v => +((v - lo) / (hi - lo) * 100).toFixed(1), gap = x => isFinite(x.t) && isFinite(x.r) ? x.t / x.r : 1;
+    $('#bodyDb').innerHTML = `<div class="ax"><span></span><div><span>${lo}ms</span><span>${Math.round((lo + hi) / 2)}</span><span>${hi}ms</span></div><span></span></div>` + br.sort((a, b) => gap(a) - gap(b)).map(x => {
+      const both = isFinite(x.t) && isFinite(x.r), d = both ? pct(x.t, x.r) : null;
+      const dot = (v, col, lab) => isFinite(v) ? `<span class="dot" style="left:${X(v)}%;background:${col}" title="${lab} ${Math.round(v)}ms"><span>${Math.round(v)}</span></span>` : '';
+      return `<div class="r"><span class="l">${x.b.l}</span><div class="t">${both ? `<span class="seg2" style="left:${Math.min(X(x.t), X(x.r))}%;width:${Math.abs(X(x.t) - X(x.r))}%"></span>` : ''}${dot(x.r, 'var(--relax)', x.b.r)}${dot(x.t, 'var(--tense)', x.b.t)}</div><span class="d">${d == null ? '—' : (d > 0 ? '+' : '−') + Math.abs(d) + '%'}</span></div>`;
+    }).join('');
+    for (const x of br) if (x.dt >= 2 && x.dr >= 2) { const d = pct(x.t, x.r); if (Math.abs(d) >= 10) ins.push({ d, c: d < 0 ? 't' : 'r', s: d < 0 ? `${x.b.l}が「${x.b.t}」ときは、「${x.b.r}」ときより平均${-d}%低い` : `${x.b.l}が「${x.b.t}」ときは、「${x.b.r}」ときより平均${d}%高い` }); }
+  } else $('#bodyDb').innerHTML = '<div class="empty">記録のときに「体チェック」をつけると、力みとゆらぎの関係がここに出るよ。</div>';
+  // コンディション：数字のタイル
+  const tracked = ok.filter(h => Array.isArray(h.conds));
+  const cr = CONDS.map(c => { const y = tracked.filter(h => h.conds.includes(c)), n = tracked.filter(h => !h.conds.includes(c)); return { c, y: groupAvg(y), dy: nDays(y), n: groupAvg(n), dn: nDays(n) }; }).filter(x => x.dy);
+  $('#condTiles').innerHTML = cr.length ? cr.map(x => {
+    const d = x.dy >= 2 && x.dn >= 2 && isFinite(x.n) ? pct(x.y, x.n) : null;
+    if (d == null) return `<div class="ct off"><div class="nm">${x.c}</div><div class="big">—</div><div class="sm">あった日・なかった日がそれぞれ2日以上たまると出るよ（いま${x.dy}日／${x.dn}日）</div></div>`;
+    const down = d < 0;
+    return `<div class="ct"><div class="nm">${x.c}</div><div class="big"><span class="ar" style="background:${down ? 'var(--tense)' : 'var(--relax)'}">${down ? '↓' : '↑'}</span>${down ? '−' : '+'}${Math.abs(d)}%</div><div class="sm">あった日 ${Math.round(x.y)}ms（${x.dy}日）<br>なかった日 ${Math.round(x.n)}ms（${x.dn}日）</div></div>`;
+  }).join('') : '<div class="empty">記録のときに「コンディション」を選ぶと、ここに影響が出るよ。</div>';
+  for (const x of cr) if (x.dy >= 2 && x.dn >= 2) { const d = pct(x.y, x.n); if (Math.abs(d) >= 10) ins.push({ d, c: d < 0 ? 't' : 'r', s: `「${x.c}」の日は、そうでない日より平均${Math.abs(d)}%${d < 0 ? '低い' : '高い'}` }); }
+  // ここ3日
+  const recD = lastDays(ok, 3), oldA = lastDays(ok, 3 + WIN_D).a.filter(h => !recD.a.includes(h));
+  if (recD.d === 3 && nDays(oldA) >= NEED_D) {
+    const d = Math.round((Math.exp(wStats(recD.a, h => Math.log(h.rmssd)).m - wStats(oldA, h => Math.log(h.rmssd)).m) - 1) * 100);
+    if (Math.abs(d) >= 10) ins.push({ d: d * 2, c: d < 0 ? 't' : 'r', s: d < 0 ? `ここ3日は、それまでより${-d}%低い` : `ここ3日は、それまでより${d}%高い` });
+  }
+  ins.sort((a, b) => Math.abs(b.d) - Math.abs(a.d));
+  const pg = progress(), need = pg.d < NEED_D || pg.n < NEED_N;
+  $('#insights').innerHTML = ins.length ? ins.slice(0, 5).map(x => `<li class="${x.c}"><b>${x.c === 't' ? '↓' : '↑'}</b>${esc(x.s)}</li>`).join('')
+    : `<li><b>…</b>${need ? `3日分（5回以上）の記録がたまると「いつものあなた」がわかって、パターン探しが始まるよ（${progText()}）。` : '場面・体チェック・コンディションをつけて記録を続けると、あなたのパターンがここに出てくるよ。'}</li>`;
+}
+function drawClock() {
+  const svg = $('#clock'); if (!lastAnalysis || !svg.clientWidth) return;
+  const { bd, ps, ok } = lastAnalysis, S = Math.min(340, svg.clientWidth), c = S / 2, Ro = S / 2 - 30, Ri = Ro - 48;
+  const ang = hr => hr / 24 * 2 * Math.PI - Math.PI / 2, P = (r, a) => [c + r * Math.cos(a), c + r * Math.sin(a)];
+  const arc = (h0, h1, r0, r1) => {
+    const a0 = ang(h0) + 0.015, a1 = ang(h1) - 0.015, lg = h1 - h0 > 12 ? 1 : 0;
+    const [x0, y0] = P(r1, a0), [x1, y1] = P(r1, a1), [x2, y2] = P(r0, a1), [x3, y3] = P(r0, a0);
+    return `M${x0},${y0}A${r1},${r1} 0 ${lg} 1 ${x1},${y1}L${x2},${y2}A${r0},${r0} 0 ${lg} 0 ${x3},${y3}Z`;
+  };
+  let s = '';
+  for (const b of bd) {
+    const has = b.n > 0, z = has ? zoneOf(b.v, ps) : null, col = z ? ZONES[z.i].c : 'var(--card)', fg = z ? ZONES[z.i].fg : 'currentColor';
+    s += `<path d="${arc(b.f, b.t, Ri, Ro)}" fill="${col}"${z && z.i === 2 ? ` stroke="${ZONES[2].bd}"` : ''}><title>${b.s} ${HRS[b.s]} ${has ? Math.round(b.v) + 'ms・' + b.dd + '日' : 'まだなし'}</title></path>`;
+    const [tx, ty] = P((Ri + Ro) / 2, ang((b.f + b.t) / 2));
+    s += `<text x="${tx}" y="${ty - 3}" text-anchor="middle" font-size="12" font-weight="700" fill="${fg}" opacity="${has ? 1 : 0.5}">${b.s}</text><text x="${tx}" y="${ty + 12}" text-anchor="middle" font-size="12" fill="${fg}" opacity="${has ? 1 : 0.5}">${has ? Math.round(b.v) + 'ms' : '—'}</text>`;
+  }
+  for (const h of [0, 6, 12, 18]) { const [x, y] = P(Ro + 21, ang(h)); s += `<text x="${x}" y="${y + 4}" text-anchor="middle" font-size="11" fill="currentColor" opacity=".55">${h}時</text>`; }
+  for (const h of lastDays(ok, WIN_D).a) { const d = new Date(h.t), [x, y] = P(Ro + 8, ang(d.getHours() + d.getMinutes() / 60)); const zi = zoneAt(h).i; s += `<circle cx="${x}" cy="${y}" r="3" fill="${ZONES[zi].c}" stroke="${ZONES[zi].bd}"/>`; }
+  const has = bd.filter(b => b.n);
+  if (has.length) {
+    const hi = has.reduce((a, b) => b.v > a.v ? b : a), lo = has.reduce((a, b) => b.v < a.v ? b : a);
+    s += `<text x="${c}" y="${c - 14}" text-anchor="middle" font-size="12" fill="currentColor" opacity=".6">ゆるみやすい</text><text x="${c}" y="${c + 6}" text-anchor="middle" font-size="18" font-weight="700" fill="currentColor">${hi.s}</text>`;
+    if (has.length > 1) s += `<text x="${c}" y="${c + 28}" text-anchor="middle" font-size="12" fill="currentColor" opacity=".6">張りつめやすい：${lo.s}</text>`;
+  } else s += `<text x="${c}" y="${c + 4}" text-anchor="middle" font-size="13" fill="currentColor" opacity=".6">記録がたまると色がつくよ</text>`;
+  svg.setAttribute('viewBox', `0 0 ${S} ${S}`); svg.style.height = S + 'px'; svg.innerHTML = s;
+}
+const ro = new ResizeObserver(() => { if (tab === 'a' && !$('#home').classList.contains('hide')) { drawTrend(); drawClock(); } });
+ro.observe($('#trend'));
+
+let trendMode = 'each', trendSel = null;
+try { trendMode = localStorage.getItem(KEY + '.trend') || 'each'; } catch (e) {}
+function trendPoints() {
+  const ok = okEntries();
+  if (trendMode === 'each') { const r = lastDays(ok, 3).a; return (r.length >= 10 ? r : ok.slice(0, 10)).slice(0, 60).reverse().map(h => ({ v: h.rmssd, t: h.t, z: zoneAt(h), lab: `${fmtDate(h.t)}・${bandOf(h.t)}${h.tag ? '・' + h.tag : ''}` })); }
+  const by = {};
+  for (const h of ok) (by[dayKey(h.t)] = by[dayKey(h.t)] || []).push(h);
+  const ps = personal();
+  const days = Object.keys(by).sort().slice(-30);
+  return days.map((d, i) => {
+    const v = mean(by[d].map(h => h.rmssd));
+    const win = days.slice(Math.max(0, i - 6), i + 1).map(k => mean(by[k].map(h => h.rmssd)));
+    return { v, t: by[d][0].t, avg: mean(win), z: zoneOf(v, ps), lab: `${+d.slice(5, 7)}/${+d.slice(8)}・${by[d].length}回の平均` };
+  });
+}
+function drawTrend() {
+  const svg = $('#trend'), W = svg.clientWidth, H = 210;
+  if (!W) return;
+  for (const b of $('#trendSeg').children) b.setAttribute('aria-pressed', b.dataset.v === trendMode);
+  const pts = trendPoints(), ps = personal();
+  if (pts.length < 2) { svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" fill="currentColor" opacity=".55" font-size="14">2回以上記録するとグラフが出るよ</text>`; $('#trendCap').textContent = ''; $('#trendTip').innerHTML = ''; return; }
+  const vals = pts.map(p => p.v);
+  let lo = Math.min(...vals), hi = Math.max(...vals);
+  if (ps) { lo = Math.min(lo, Math.exp(ps.m - ps.sd)); hi = Math.max(hi, Math.exp(ps.m + ps.sd)); }
+  const pad = (hi - lo) * 0.15 || 10; lo = Math.max(0, lo - pad); hi += pad;
+  const L = 34, R = 12, T = 12, B = 26;
+  const x = i => L + i / (pts.length - 1) * (W - L - R), y = v => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
+  let s = '';
+  if (ps && trendMode === 'each') { const a = y(Math.exp(ps.m + ps.sd)), b = y(Math.exp(ps.m - ps.sd)); s += `<rect x="${L}" y="${a}" width="${W - L - R}" height="${b - a}" fill="#8a8fa3" opacity=".16" rx="6"/>`; }
+  if (ps) s += `<line x1="${L}" x2="${W - R}" y1="${y(Math.exp(ps.m))}" y2="${y(Math.exp(ps.m))}" stroke="#8a8fa3" stroke-dasharray="4 4"/>`;
+  for (const t of [lo, (lo + hi) / 2, hi]) s += `<text x="${L - 6}" y="${y(t) + 4}" text-anchor="end" font-size="11" fill="currentColor" opacity=".55">${Math.round(t)}</text>`;
+  if (trendMode === 'day') {
+    s += `<polyline fill="none" stroke="var(--calm)" stroke-opacity=".35" stroke-width="2" points="${pts.map((p, i) => x(i) + ',' + y(p.v)).join(' ')}"/>`;
+    s += `<polyline fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round" points="${pts.map((p, i) => x(i) + ',' + y(p.avg)).join(' ')}"/>`;
+  } else s += `<polyline fill="none" stroke="var(--calm)" stroke-width="2.5" stroke-linejoin="round" points="${pts.map((p, i) => x(i) + ',' + y(p.v)).join(' ')}"/>`;
+  const sel = trendSel == null || trendSel >= pts.length ? pts.length - 1 : trendSel;
+  s += pts.map((p, i) => `<circle cx="${x(i)}" cy="${y(p.v)}" r="${i === sel ? 7 : 4.5}" fill="${ZONES[p.z.i].c}" stroke="${i === sel ? 'var(--ink)' : p.z.i === 2 ? ZONES[2].bd : 'var(--bg)'}" stroke-width="2"/>`).join('');
+  s += `<rect class="hit" x="${L - 10}" y="${T}" width="${W - L - R + 20}" height="${H - T - B}" fill="transparent"/>`;
+  svg.dataset.n = pts.length; svg.dataset.l = L; svg.dataset.w = W - L - R;
+  s += `<text x="${L}" y="${H - 6}" font-size="11" fill="currentColor" opacity=".55">${fmtDate(pts[0].t).split(' ')[0]}</text><text x="${W - R}" y="${H - 6}" text-anchor="end" font-size="11" fill="currentColor" opacity=".55">${fmtDate(pts[pts.length - 1].t).split(' ')[0]}</text>`;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = s;
+  const p = pts[sel];
+  $('#trendTip').innerHTML = `<i style="background:${ZONES[p.z.i].c};box-shadow:inset 0 0 0 1px ${ZONES[p.z.i].bd}"></i>${esc(p.lab)}　${Math.round(p.v)}ms・${ZONES[p.z.i].k}`;
+  $('#trendCap').textContent = ps ? '' : `3日分（5回以上）たまると「いつものあなた」の帯が出るよ（${progText()}）`;
+}
+$('#trend').addEventListener('click', e => {
+  const svg = $('#trend'), n = +svg.dataset.n; if (!n) return;
+  const px = e.clientX - svg.getBoundingClientRect().left;
+  trendSel = Math.max(0, Math.min(n - 1, Math.round((px - +svg.dataset.l) / +svg.dataset.w * (n - 1)))); drawTrend();
+});
+$('#trendSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; trendMode = b.dataset.v; trendSel = null; try { localStorage.setItem(KEY + '.trend', trendMode); } catch (er) {} drawTrend(); });
+
+// ---- calendar (records tab) ----
+let calMonth = (() => { const d = new Date(); return { y: d.getFullYear(), m: d.getMonth() }; })(), calSel = null;
+function renderCal() {
+  const { y, m } = calMonth, first = new Date(y, m, 1), days = new Date(y, m + 1, 0).getDate(), lead = (first.getDay() + 6) % 7;
+  $('#calTitle').textContent = `${y}年${m + 1}月`;
+  const by = {};
+  for (const h of okEntries()) { const k = dayKey(h.t); (by[k] = by[k] || []).push(h); }
+  const all = {}; for (const h of hist) { const k = dayKey(h.t); all[k] = (all[k] || 0) + 1; }
+  const ps = personal(), today = dayKey(Date.now());
+  let c = ['月', '火', '水', '木', '金', '土', '日'].map(w => `<span class="w">${w}</span>`).join('');
+  for (let i = 0; i < lead; i++) c += '<span class="e"></span>';
+  for (let d = 1; d <= days; d++) {
+    const k = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    const g = by[k], z = g ? zoneOf(mean(g.map(h => h.rmssd)), ps) : null;
+    c += `<button data-k="${k}" class="${g ? 'has' : ''}${k === today ? ' today' : ''}${k === calSel ? ' sel' : ''}" aria-label="${m + 1}月${d}日${all[k] ? '・' + all[k] + '回' : ''}"><span class="d" style="${z ? 'background:' + ZONES[z.i].c + ';color:' + ZONES[z.i].fg + ';box-shadow:inset 0 0 0 1px ' + ZONES[z.i].bd : ''}">${d}</span>${all[k] > 1 ? `<span class="c">${all[k]}</span>` : ''}</button>`;
+  }
+  $('#cal').innerHTML = c;
+}
+$('#cal').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; calSel = calSel === b.dataset.k ? null : b.dataset.k; renderCal(); renderList(); });
+$('#calAll').addEventListener('click', () => { calSel = null; renderCal(); renderList(); });
+$('#calPrev').addEventListener('click', () => { calMonth = calMonth.m ? { y: calMonth.y, m: calMonth.m - 1 } : { y: calMonth.y - 1, m: 11 }; renderCal(); });
+$('#calNext').addEventListener('click', () => { calMonth = calMonth.m < 11 ? { y: calMonth.y, m: calMonth.m + 1 } : { y: calMonth.y + 1, m: 0 }; renderCal(); });
+
+// ---- 今日のひとこと ----
+function coachLine() {
+  const ok = okEntries(), now = Date.now(), hr = new Date().getHours(), today = dayKey(now);
+  if (!hist.length) return 'まずは1回、座って落ち着いたときに測ってみよう。';
+  const pg = progress();
+  if (pg.d < NEED_D || pg.n < NEED_N) return `3日分（5回以上）たまると「いつものあなた」がわかるよ（${progText()}）。朝起きてすぐの1回がおすすめ。`;
+  const last = ok[0], z = zoneAt(last), mins = (now - last.t) / 60000;
+  if (mins < 120 && z.i <= 1) return `さっきは「${ZONES[z.i].k}」。あごを落として、長く吐く呼吸を3回。30分後にもう一度測ると、ゆるみ具合がわかるよ。`;
+  const prev = ok[1];
+  if (prev && last.t - prev.t < 3 * 3600e3 && dayKey(prev.t) === dayKey(last.t)) {
+    const d = Math.round((last.rmssd / prev.rmssd - 1) * 100);
+    if (d >= 10) return `${hm(prev.t)}から${hm(last.t)}で、ゆらぎが${d}%上がったよ。ちゃんとゆるめられたね。`;
+  }
+  if (hr >= 5 && hr < 11 && !ok.some(h => dayKey(h.t) === today && bandOf(h.t) === '朝')) return '今朝はまだ測っていないよ。朝の1回が、いちばん比べやすい基準になるよ。';
+  const ps = personal();
+  const r3 = lastDays(ok, 3);
+  if (ps && r3.d === 3 && pg.d >= 6) {
+    const r = Math.exp(wStats(r3.a, h => Math.log(h.rmssd)).m - ps.m);
+    if (r < 0.88) return 'ここ3日は低めが続いているよ。がんばる区間が続いているのかも。今日は歩く区間を多めに。';
+  }
+  if (z.i >= 3 && !last.memo) return '前回はゆるめていたね。そのとき何をしていたか、メモに残しておくと回復のヒントになるよ。';
+  return '気になる場面でも測ってみよう。場面と体チェックをつけると、あなたのパターンが見えてくるよ。';
+}
+function renderCoach() { $('#coach').innerHTML = '<span>今日のひとこと</span>' + esc(coachLine()); }
+function renderAll() { renderLast(); renderCoach(); renderCal(); renderList(); if (tab === 'a') renderAnalysis(); }
 
 function show(id) { for (const s of ['home', 'measure', 'result']) $('#' + s).classList.toggle('hide', s !== id); window.scrollTo(0, 0); }
 function err(msg) { const e = $('#err'); e.textContent = msg; e.classList.remove('hide'); }
@@ -437,47 +858,87 @@ $('#go').addEventListener('click', start);
 $('#cancel').addEventListener('click', () => { st = null; stopCam(); show('home'); });
 $('#force').addEventListener('click', () => { if (st) { st.force = true; st.phase = 'settle'; st.at = performance.now(); } });
 
+// ---- result ----
 let pending = null;
 function finish() {
   const data = st; st = null; stopCam();
   const m = P.pick(data.ts, data.r, data.g, FS);
   const ok = !!(m && m.hr && isFinite(m.rmssd) && m.quality >= 0.8 && m.r >= 0.5 && m.beats >= dur * 0.6);
-  pending = { t: Date.now(), hr: m && m.hr ? m.hr : NaN, rmssd: m ? m.rmssd : NaN, sdnn: m ? m.sdnn : NaN, ok, tag: '', memo: '', mode, beats: m ? m.beats : 0, q: m ? m.quality : 0 };
+  pending = { t: Date.now(), hr: m && m.hr ? m.hr : NaN, rmssd: m ? m.rmssd : NaN, sdnn: m ? m.sdnn : NaN, ok, tag: '', conds: [], body: {}, memo: '', mode, dur, beats: m ? m.beats : 0, q: m ? m.quality : 0 };
   showResult();
 }
 function showResult() {
-  const p = pending, f = v => isFinite(v) ? Math.round(v) : '--';
-  $('#resWhen').textContent = fmtDate(p.t) + `・${dur}秒`;
+  const p = pending, f = v => isFinite(v) ? Math.round(v) : '--', band = bandOf(p.t), ps = personal(band);
+  $('#resWhen').textContent = fmtDate(p.t) + `・${band}・${p.dur}秒`;
   $('#rRm').textContent = f(p.rmssd); $('#rHr').textContent = f(p.hr); $('#rSd').textContent = f(p.sdnn);
   $('#rBeats').textContent = p.beats ? `読み取れた拍：${p.beats}拍（信号の安定度 ${Math.round(p.q * 100)}%）` : '';
   const w = $('#resWarn');
   if (!isFinite(p.hr)) { w.textContent = 'うまく読み取れませんでした。コツを見ながら、もう一度ためしてね。'; w.classList.remove('hide'); }
-  else if (!p.ok) { w.textContent = '信号が少し不安定でした。数字は参考程度に。指を軽く当て直して、もう一度測るのがおすすめ。'; w.classList.remove('hide'); }
+  else if (!p.ok) { w.textContent = '信号が少し不安定でした。数字は参考程度に（分析には使わないよ）。指を軽く当て直して、もう一度測るのがおすすめ。'; w.classList.remove('hide'); }
   else w.classList.add('hide');
-  const base = baseline(false);
-  let c = '';
-  if (p.ok && base) {
-    const r = p.rmssd / base;
-    c = r > 1.15 ? `いつもより高め（平均 ${Math.round(base)}ms）。ゆるめているみたい` : r < 0.85 ? `いつもより低め（平均 ${Math.round(base)}ms）。緊張や疲れが出ているかも` : `いつも通り（平均 ${Math.round(base)}ms）`;
-  } else if (p.ok) c = `記録が3回たまると、いつもの自分と比べられるよ（いま${okEntries().length}回）`;
-  $('#rCmp').textContent = c;
-  $('#tagBox').innerHTML = TAGS.map(t => `<button aria-pressed="false">${t}</button>`).join('');
+  const z = zoneOf(p.rmssd, ps), Z = z ? ZONES[z.i] : null;
+  $('#zone').style.background = Z ? Z.c : '#8a8fa3'; $('#zone').style.color = Z ? Z.fg : '#fff'; $('#zone').style.boxShadow = Z ? 'inset 0 0 0 1px ' + Z.bd : 'none';
+  $('#zLabel').textContent = Z ? Z.k : '測れませんでした';
+  $('#zMk').style.left = (z ? z.pos : 50) + '%';
+  $('#zMk').style.display = z ? '' : 'none';
+  $('#zAdv').textContent = Z ? Z.adv : 'もう一度ためしてみてね。';
+  $('#zBasis').textContent = ps ? `${ps.band ? band + 'の' : ''}いつもの平均 ${Math.round(Math.exp(ps.m))}ms（直近${ps.days}日）` : `一般的な目安。3日分たまると、あなた基準になるよ（${progText()}）`;
+  $('#rHrCmp').textContent = ps && isFinite(p.hr) ? (d => d === 0 ? 'いつもと同じくらい' : `いつもより ${d > 0 ? '+' : ''}${d}`)(Math.round(p.hr - ps.hr)) : '';
+  $('#bodyBox').innerHTML = BODY.map(b => `<div class="brow"><b>${b.l}</b><div class="seg" data-k="${b.k}"><button class="t" data-v="1" aria-pressed="false">${b.t}</button><button class="r" data-v="0" aria-pressed="false">${b.r}</button></div></div>`).join('');
+  $('#tagBox').innerHTML = SCENES.map(t => `<button aria-pressed="false">${t}</button>`).join('');
+  $('#condBox').innerHTML = CONDS.map(t => `<button aria-pressed="false">${t}</button>`).join('');
   $('#memo').value = '';
   show('result');
 }
+$('#bodyBox').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const seg = b.parentElement, k = seg.dataset.k, v = +b.dataset.v, on = b.getAttribute('aria-pressed') !== 'true';
+  for (const x of seg.children) x.setAttribute('aria-pressed', 'false');
+  b.setAttribute('aria-pressed', on);
+  if (on) pending.body[k] = v; else delete pending.body[k];
+});
 $('#tagBox').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   const on = b.getAttribute('aria-pressed') !== 'true';
   for (const x of $('#tagBox').children) x.setAttribute('aria-pressed', 'false');
   b.setAttribute('aria-pressed', on); pending.tag = on ? b.textContent : '';
 });
+$('#condBox').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const on = b.getAttribute('aria-pressed') !== 'true';
+  b.setAttribute('aria-pressed', on);
+  pending.conds = [...$('#condBox').children].filter(x => x.getAttribute('aria-pressed') === 'true').map(x => x.textContent);
+});
 $('#saveBtn').addEventListener('click', () => {
   if (pending && isFinite(pending.hr)) { pending.memo = $('#memo').value.trim(); hist.unshift(pending); store(hist); }
-  pending = null; renderHist(); show('home');
+  pending = null; renderAll(); show('home'); setTab('a');
 });
 $('#discardBtn').addEventListener('click', () => { pending = null; show('home'); });
 
-paintSeg(); renderHist();
+paintSeg(); renderAll();
+if (window.DEMO) window.__app = {
+  setHist(h) { hist = h; renderAll(); setTab(tab); },
+  personal, okEntries, show, setTab, bandOf,
+  result(p) { pending = Object.assign({ t: Date.now(), tag: '', conds: [], body: {}, memo: '', mode, dur: 60 }, p); showResult(); },
+  measure(sec) {
+    const keep = dur; dur = sec; show('measure');
+    $('#topHint').textContent = 'デモ：本物のカメラのかわりに、作りものの脈を流しています'; $('#note').textContent = ''; $('#force').classList.add('hide');
+    st = { phase: 'rec', rec: performance.now(), t0: performance.now(), ts: [], r: [], g: [], cover: 1, lost: 0, force: true, lastLive: 0, ch: 'r', prev: '', n: 0 };
+    let bt = 0, nb = 0.85; const t0 = performance.now();
+    const tick = () => {
+      if (!st) { dur = keep; return; }
+      const t = (performance.now() - t0) / 1000;
+      while (t > bt + nb) { bt += nb; nb = 0.85 + 0.05 * Math.sin(bt * 1.57) + (Math.random() - 0.5) * 0.03; }
+      const ph = (t - bt) / nb, pulse = Math.exp(-((ph - 0.15) ** 2) / 0.01) + 0.4 * Math.exp(-((ph - 0.45) ** 2) / 0.02);
+      const now = performance.now();
+      const done = (now - st.rec) / 1000 >= dur;
+      step(now, 200 - 6 * pulse + (Math.random() - 0.5) * 0.8, 40, true);
+      if (done) { dur = keep; if (pending) pending.dur = sec; return; }
+      setTimeout(tick, 33);
+    };
+    tick();
+  }
+};
 }
 </script>
 </body>

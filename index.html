@@ -53,6 +53,7 @@ input{font:inherit;font-size:16px;color:inherit;background:var(--card);border:1p
 .ring small{display:block;font-size:14px;font-weight:500;opacity:.9}
 .coach{margin:14px 0 0;font-size:16px;font-weight:700;line-height:1.55;padding-left:14px;border-left:4px solid var(--acc)}
 .coach span{display:block;font-size:12px;color:var(--acc);font-weight:700}
+.sleepbtn{display:block;margin:4px auto 10px;background:#1d1712;color:#e0b48c;font-weight:700;padding:0 22px}
 .last{display:flex;align-items:center;gap:12px;margin:8px 0}
 .last .dot{width:12px;height:12px;border-radius:50%;flex:none}
 .seg{display:flex;gap:6px;background:var(--card);border-radius:999px;padding:4px;margin:6px 0}
@@ -66,6 +67,7 @@ details li{margin:4px 0}
 </style>
 <p class="coach" id="coach"></p>
 <div class="hero"><button class="ring" id="go" aria-label="測定をはじめる"><span>はかる<small id="durLbl">60秒</small></span></button></div>
+<button id="sleepBtn" class="sleepbtn">ねる前の呼吸</button>
 <div class="last card hide" id="lastBox"><span class="dot" id="lastDot"></span><div><div class="sub" id="lastWhen"></div><b id="lastTxt"></b></div></div>
 <div class="lbl">ライトの使い方</div>
 <div class="seg" id="modeSeg">
@@ -124,8 +126,8 @@ details li{margin:4px 0}
 .div .t em{position:absolute;top:3px;font-size:13px;font-weight:700;font-style:normal;white-space:nowrap}
 .div .ax{display:flex;justify-content:space-between;font-size:12px;color:var(--sub);padding-left:calc(6.5em + 8px)}
 .db{display:grid;gap:16px}
-.db .r{display:grid;grid-template-columns:3.6em minmax(0,1fr) 4.2em;align-items:center;gap:10px}
-.db .l{font-weight:700;font-size:15px}
+.db .r{display:grid;grid-template-columns:4.6em minmax(0,1fr) 3.6em;align-items:center;gap:10px}
+.db .l{font-weight:700;font-size:15px;white-space:nowrap}
 .db .t{position:relative;height:38px}
 .db .t::before{content:"";position:absolute;left:0;right:0;top:14px;border-top:1px solid var(--line)}
 .db .seg2{position:absolute;top:12px;height:4px;background:color-mix(in srgb,var(--ink) 25%,transparent);border-radius:2px}
@@ -133,7 +135,7 @@ details li{margin:4px 0}
 .db .dot span{position:absolute;top:15px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--sub);white-space:nowrap}
 .db .d{font-size:15px;font-weight:700;text-align:right;line-height:1.2}
 .db .d small{display:block;font-size:11px;color:var(--sub);font-weight:500}
-.db .ax{display:grid;grid-template-columns:3.6em minmax(0,1fr) 4.2em;gap:10px;font-size:12px;color:var(--sub)}
+.db .ax{display:grid;grid-template-columns:4.6em minmax(0,1fr) 3.6em;gap:10px;font-size:12px;color:var(--sub)}
 .db .ax div{display:flex;justify-content:space-between}
 .tiles2{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .ct{background:var(--card);border-radius:18px;padding:12px 14px}
@@ -162,8 +164,8 @@ details li{margin:4px 0}
 <h2>場面ごとの差</h2>
 <div class="div" id="sceneDiv"></div>
 
-<h2>体の状態とゆらぎ</h2>
-<p class="how"><span style="color:var(--tense)">●</span> 力んでいた　<span style="color:var(--relax)">●</span> ゆるんでいた</p>
+<h2>体のサインとゆらぎ</h2>
+<p class="how"><span style="color:var(--tense)">●</span> サインあり　<span style="color:var(--relax)">●</span> なし</p>
 <div class="db" id="bodyDb"></div>
 
 <h2>コンディションの影響</h2>
@@ -207,6 +209,43 @@ details li{margin:4px 0}
 </section>
 </main>
 
+<!-- SLEEP BREATHING -->
+<section id="sleep" class="hide">
+<style>
+#sleep{position:fixed;inset:0;z-index:20;background:#000;color:#8a6a4e;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(20px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom))}
+#sleep button{background:#141210;color:#a98466;border:1px solid #2a221b}
+#sleep .seg{background:#0c0b0a;width:100%;max-width:420px}
+#sleep .seg button{border:0;background:none;color:#7d6450}
+#sleep .seg button[aria-pressed=true]{background:#241d17;color:#c89c76;box-shadow:none}
+#slSetup{width:100%;max-width:420px;display:grid;gap:6px}
+#slSetup h1{color:#b48a68;margin:0 0 8px}
+#slSetup .lbl{color:#6f5a49}
+#slStart{background:#3a2a1e!important;color:#e0b48c!important;font-weight:700;min-height:56px;margin-top:6px}
+#slRun{display:grid;justify-items:center;gap:26px;width:100%}
+#slOrb{width:min(62vw,260px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#5a3a22 0,#2e1d10 60%,#140c06 100%);transform:scale(.55);will-change:transform}
+#slTxt{font-size:20px;color:#9a7658;min-height:30px;text-align:center}
+#slLeft{font-size:13px;color:#4f3f33}
+#slStop{min-height:40px;font-size:13px;opacity:.7}
+</style>
+<div id="slSetup">
+<h1>ねる前の呼吸</h1>
+<p style="margin:0 0 6px;color:#6f5a49;font-size:14px">音が大きくなったら吸って、小さくなったら吐く。はじめたら画面を消して大丈夫</p>
+<div class="lbl">時間</div>
+<div class="seg" id="slDur"><button data-v="3">3分</button><button data-v="5">5分</button><button data-v="10">10分</button></div>
+<div class="lbl">ペース</div>
+<div class="seg" id="slPace"><button data-v="4-6">吸う4秒・吐く6秒</button><button data-v="4-8">吸う4秒・吐く8秒</button></div>
+<button id="slTest" style="margin-top:14px">音のテスト</button>
+<button id="slStart">はじめる</button>
+<button id="slBack" style="background:none!important;border:0!important;color:#6f5a49!important">もどる</button>
+</div>
+<div id="slRun" class="hide">
+<div id="slOrb"></div>
+<div id="slTxt"></div>
+<div id="slLeft"></div>
+<button id="slStop">やめる</button>
+</div>
+</section>
+
 <!-- MEASURE -->
 <section id="measure" class="hide">
 <style>
@@ -230,6 +269,14 @@ details li{margin:4px 0}
 <video id="vid" playsinline muted autoplay style="position:absolute;width:2px;height:2px;opacity:0;pointer-events:none"></video>
 </section>
 
+<!-- PRE-CHECK -->
+<main id="pre" class="hide">
+<h1>いまの体</h1>
+<p class="sub">当てはまるものだけ</p>
+<div class="signs" id="preBox"></div>
+<div class="acts"><button id="preSkip">スキップ</button><button id="preGo">はかる</button></div>
+</main>
+
 <!-- RESULT -->
 <main id="result" class="hide">
 <style>
@@ -248,19 +295,15 @@ details li{margin:4px 0}
 .tile .u{font-size:13px;color:var(--sub);margin-left:3px}
 .tile .k{font-size:13px;color:var(--sub)}
 .warn{background:light-dark(#fff0ee,#3a1f1c);color:light-dark(#a3271a,#ffb3a9);border-radius:14px;padding:10px 14px;font-size:14px;margin:8px 0}
-.body{display:grid;gap:8px;margin-top:8px}
-.brow{display:grid;grid-template-columns:4.2em minmax(0,1fr);align-items:center;gap:8px}
-.brow b{font-size:15px}
-.brow .seg{margin:0}
-.brow .seg button{min-height:40px;font-size:13px}
-.brow .seg button[aria-pressed=true].t{background:var(--tense);color:#fff}
-.brow .seg button[aria-pressed=true].r{background:var(--relax);color:#fff}
+.signs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.signs button{font-size:15px;min-height:48px}
+.signs button[aria-pressed=true]{background:var(--tense);color:#fff}
 .tags{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
 .tags button{font-size:14px}
 .tags button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .acts{display:flex;gap:10px;margin-top:20px}
 .acts button{flex:1}
-#saveBtn{background:var(--acc);color:#fff;font-weight:700}
+#saveBtn,#preGo{background:var(--acc);color:#fff;font-weight:700}
 </style>
 <h1>測定結果</h1>
 <p class="sub" id="resWhen"></p>
@@ -279,8 +322,8 @@ details li{margin:4px 0}
 <div class="tile card"><div class="k">SDNN（全体のゆらぎ）</div><span class="n" id="rSd">--</span><span class="u">ms</span></div>
 </div>
 <p class="sub" id="rBeats" style="margin-top:8px"></p>
-<h2>体チェック</h2>
-<div class="body" id="bodyBox"></div>
+<h2>体のサイン</h2>
+<div class="signs" id="bodyBox"></div>
 <h2>どんな場面？</h2>
 <div class="tags" id="tagBox"></div>
 <h2>コンディション</h2>
@@ -428,12 +471,14 @@ const BANDS = [{ k: '朝', f: 5, t: 10 }, { k: '昼', f: 10, t: 15 }, { k: '夕�
 const bandOf = t => { const h = new Date(t).getHours(); return (BANDS.find(b => h >= b.f && h < b.t) || BANDS[4]).k; };
 const dayKey = t => { const d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const hm = t => { const d = new Date(t); return d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); };
+// 体のサイン（力んだ結果として、いま感じること）
 const BODY = [
-  { k: 'jaw', l: 'あご', t: '噛みしめてた', r: '歯が離れてた' },
-  { k: 'mouth', l: '口周り', t: 'すぼまってた', r: 'ゆるんでた' },
-  { k: 'sh', l: '肩', t: '上がってた', r: '下りてた' },
-  { k: 'br', l: '呼吸', t: '浅い・止めてた', r: 'ゆったり' },
-  { k: 'tg', l: '舌', t: '下にあった', r: '上あごにあった' }
+  { k: 'jawF', l: 'あご', s: 'あごが疲れてる' },
+  { k: 'temple', l: 'こめかみ', s: 'こめかみが重い' },
+  { k: 'mouthF', l: '口周り', s: '口周りがこわばってる' },
+  { k: 'neck', l: '肩・首', s: '肩・首がこってる' },
+  { k: 'breath', l: '呼吸', s: '息がしにくい・ため息が出る' },
+  { k: 'dry', l: '口の乾き', s: '口が乾いてる' }
 ];
 const TIPS = {
   front: ['画面の明るさを最大にする', 'スマホを机に置いて、手を安定させる', '人差し指の腹で、インカメラと、そのすぐ下の画面をそっと覆う（画面の光が指を照らすよ）', '押しつけない。触れるくらいでOK', '指が冷たいときは温めてから', '測っているあいだは話さず、ふつうに呼吸する'],
@@ -531,14 +576,14 @@ function renderList() {
     const z = h.ok ? zoneAt(h) : null;
     const tense = BODY.filter(b => h.body && h.body[b.k] === 1).map(b => b.l);
     const meta = [h.tag, ...(h.conds || [])].filter(Boolean).map(esc).join('・');
-    return `<li><div><div class="sub">${fmtDate(h.t)}・${bandOf(h.t)}${meta ? '・' + meta : ''}</div>${z ? `<span class="chip" style="background:${ZONES[z.i].c};color:${ZONES[z.i].fg};box-shadow:inset 0 0 0 1px ${ZONES[z.i].bd}">${ZONES[z.i].k}</span>` : '<span class="chip" style="background:#8a8fa3">信号不安定</span>'}${tense.length ? `<span class="sub">力み：${tense.join('・')}</span>` : ''}${h.memo ? `<div class="sub">${esc(h.memo)}</div>` : ''}</div><div style="text-align:right"><b>${isFinite(h.rmssd) ? Math.round(h.rmssd) : '--'}</b> <span class="sub">ms</span><div class="sub">${Math.round(h.hr)}拍/分</div></div></li>`;
+    return `<li><div><div class="sub">${fmtDate(h.t)}・${bandOf(h.t)}${meta ? '・' + meta : ''}</div>${z ? `<span class="chip" style="background:${ZONES[z.i].c};color:${ZONES[z.i].fg};box-shadow:inset 0 0 0 1px ${ZONES[z.i].bd}">${ZONES[z.i].k}</span>` : '<span class="chip" style="background:#8a8fa3">信号不安定</span>'}${tense.length ? `<span class="sub">サイン：${tense.join('・')}</span>` : ''}${h.memo ? `<div class="sub">${esc(h.memo)}</div>` : ''}</div><div style="text-align:right"><b>${isFinite(h.rmssd) ? Math.round(h.rmssd) : '--'}</b> <span class="sub">ms</span><div class="sub">${Math.round(h.hr)}拍/分</div></div></li>`;
   }).join('');
 }
 let listMax = 60;
 $('#more').addEventListener('click', () => { listMax += 60; renderList(); });
 $('#copyBtn').addEventListener('click', async () => {
   const head = ['日時', '時間帯', '心拍数', 'RMSSD', 'SDNN', '信号', '場面', 'コンディション', ...BODY.map(b => b.l), 'メモ'];
-  const rows = hist.map(h => [new Date(h.t).toLocaleString('ja-JP'), bandOf(h.t), Math.round(h.hr), Math.round(h.rmssd), Math.round(h.sdnn), h.ok ? '良' : '不安定', h.tag || '', (h.conds || []).join(' '), ...BODY.map(b => { const v = h.body && h.body[b.k]; return v === 1 ? b.t : v === 0 ? b.r : ''; }), (h.memo || '').replace(/[,\n]/g, ' ')].join(','));
+  const rows = hist.map(h => [new Date(h.t).toLocaleString('ja-JP'), bandOf(h.t), Math.round(h.hr), Math.round(h.rmssd), Math.round(h.sdnn), h.ok ? '良' : '不安定', h.tag || '', (h.conds || []).join(' '), ...BODY.map(b => { const v = h.body && h.body[b.k]; return v === 1 ? 'あり' : v === 0 ? 'なし' : ''; }), (h.memo || '').replace(/[,\n]/g, ' ')].join(','));
   try { await navigator.clipboard.writeText([head.join(','), ...rows].join('\n')); $('#copyBtn').textContent = 'コピーしました'; } catch (e) { $('#copyBtn').textContent = 'コピーできませんでした'; }
   setTimeout(() => $('#copyBtn').textContent = '記録をコピー（CSV）', 2000);
 });
@@ -601,9 +646,9 @@ function renderAnalysis() {
     $('#bodyDb').innerHTML = `<div class="ax"><span></span><div><span>${lo}ms</span><span>${Math.round((lo + hi) / 2)}</span><span>${hi}ms</span></div><span></span></div>` + br.sort((a, b) => gap(a) - gap(b)).map(x => {
       const both = isFinite(x.t) && isFinite(x.r), d = both ? pct(x.t, x.r) : null;
       const dot = (v, col, lab) => isFinite(v) ? `<span class="dot" style="left:${X(v)}%;background:${col}" title="${lab} ${Math.round(v)}ms"><span>${Math.round(v)}</span></span>` : '';
-      return `<div class="r"><span class="l">${x.b.l}</span><div class="t">${both ? `<span class="seg2" style="left:${Math.min(X(x.t), X(x.r))}%;width:${Math.abs(X(x.t) - X(x.r))}%"></span>` : ''}${dot(x.r, 'var(--relax)', x.b.r)}${dot(x.t, 'var(--tense)', x.b.t)}</div><span class="d">${d == null ? '—' : (d > 0 ? '+' : '−') + Math.abs(d) + '%'}</span></div>`;
+      return `<div class="r"><span class="l">${x.b.l}</span><div class="t">${both ? `<span class="seg2" style="left:${Math.min(X(x.t), X(x.r))}%;width:${Math.abs(X(x.t) - X(x.r))}%"></span>` : ''}${dot(x.r, 'var(--relax)', 'なし')}${dot(x.t, 'var(--tense)', x.b.s)}</div><span class="d">${d == null ? '—' : (d > 0 ? '+' : '−') + Math.abs(d) + '%'}</span></div>`;
     }).join('');
-    for (const x of br) if (x.dt >= 2 && x.dr >= 2) { const d = pct(x.t, x.r); if (Math.abs(d) >= 10) ins.push({ d, c: d < 0 ? 't' : 'r', s: d < 0 ? `${x.b.l}が「${x.b.t}」ときは、「${x.b.r}」ときより平均${-d}%低い` : `${x.b.l}が「${x.b.t}」ときは、「${x.b.r}」ときより平均${d}%高い` }); }
+    for (const x of br) if (x.dt >= 2 && x.dr >= 2) { const d = pct(x.t, x.r); if (Math.abs(d) >= 10) ins.push({ d, c: d < 0 ? 't' : 'r', s: `「${x.b.s}」ときは、そうでないときより平均${Math.abs(d)}%${d < 0 ? '低い' : '高い'}` }); }
   } else $('#bodyDb').innerHTML = '<div class="empty">記録のときに「体チェック」をつけると、力みとゆらぎの関係がここに出るよ。</div>';
   // コンディション：数字のタイル
   const tracked = ok.filter(h => Array.isArray(h.conds));
@@ -756,7 +801,7 @@ function coachLine() {
 function renderCoach() { $('#coach').innerHTML = '<span>今日のひとこと</span>' + esc(coachLine()); }
 function renderAll() { renderLast(); renderCoach(); renderCal(); renderList(); if (tab === 'a') renderAnalysis(); }
 
-function show(id) { for (const s of ['home', 'measure', 'result']) $('#' + s).classList.toggle('hide', s !== id); window.scrollTo(0, 0); }
+function show(id) { for (const s of ['home', 'pre', 'measure', 'result']) $('#' + s).classList.toggle('hide', s !== id); window.scrollTo(0, 0); }
 function err(msg) { const e = $('#err'); e.textContent = msg; e.classList.remove('hide'); }
 
 // ---- measurement ----
@@ -854,7 +899,21 @@ function stopCam() {
   stream = null; $('#vid').srcObject = null;
   if (wake) { wake.release().catch(() => {}); wake = null; }
 }
-$('#go').addEventListener('click', start);
+const bodyRows = sel => BODY.map(b => `<button data-k="${b.k}" aria-pressed="${sel[b.k] === 1}">${b.s}</button>`).join('');
+const pickBody = (e, sel) => {
+  const b = e.target.closest('button'); if (!b) return;
+  const on = b.getAttribute('aria-pressed') !== 'true';
+  b.setAttribute('aria-pressed', on);
+  for (const x of BODY) sel[x.k] = sel[x.k] === 1 ? 1 : 0;
+  sel[b.dataset.k] = on ? 1 : 0;
+};
+const answerAll = sel => { for (const x of BODY) if (sel[x.k] !== 1) sel[x.k] = 0; return sel; };
+let preBody = {};
+$('#go').addEventListener('click', () => { preBody = {}; $('#preBox').innerHTML = bodyRows(preBody); $('#err').classList.add('hide'); show('pre'); });
+$('#preBox').addEventListener('click', e => pickBody(e, preBody));
+const go = () => (window.DEMO && window.__app ? window.__app.measure(15) : start());
+$('#preGo').addEventListener('click', () => { answerAll(preBody); go(); });
+$('#preSkip').addEventListener('click', () => { preBody = {}; go(); });
 $('#cancel').addEventListener('click', () => { st = null; stopCam(); show('home'); });
 $('#force').addEventListener('click', () => { if (st) { st.force = true; st.phase = 'settle'; st.at = performance.now(); } });
 
@@ -864,7 +923,7 @@ function finish() {
   const data = st; st = null; stopCam();
   const m = P.pick(data.ts, data.r, data.g, FS);
   const ok = !!(m && m.hr && isFinite(m.rmssd) && m.quality >= 0.8 && m.r >= 0.5 && m.beats >= dur * 0.6);
-  pending = { t: Date.now(), hr: m && m.hr ? m.hr : NaN, rmssd: m ? m.rmssd : NaN, sdnn: m ? m.sdnn : NaN, ok, tag: '', conds: [], body: {}, memo: '', mode, dur, beats: m ? m.beats : 0, q: m ? m.quality : 0 };
+  pending = { t: Date.now(), hr: m && m.hr ? m.hr : NaN, rmssd: m ? m.rmssd : NaN, sdnn: m ? m.sdnn : NaN, ok, tag: '', conds: [], body: { ...preBody }, memo: '', mode, dur, beats: m ? m.beats : 0, q: m ? m.quality : 0 };
   showResult();
 }
 function showResult() {
@@ -884,19 +943,13 @@ function showResult() {
   $('#zAdv').textContent = Z ? Z.adv : 'もう一度ためしてみてね。';
   $('#zBasis').textContent = ps ? `${ps.band ? band + 'の' : ''}いつもの平均 ${Math.round(Math.exp(ps.m))}ms（直近${ps.days}日）` : `一般的な目安。3日分たまると、あなた基準になるよ（${progText()}）`;
   $('#rHrCmp').textContent = ps && isFinite(p.hr) ? (d => d === 0 ? 'いつもと同じくらい' : `いつもより ${d > 0 ? '+' : ''}${d}`)(Math.round(p.hr - ps.hr)) : '';
-  $('#bodyBox').innerHTML = BODY.map(b => `<div class="brow"><b>${b.l}</b><div class="seg" data-k="${b.k}"><button class="t" data-v="1" aria-pressed="false">${b.t}</button><button class="r" data-v="0" aria-pressed="false">${b.r}</button></div></div>`).join('');
+  $('#bodyBox').innerHTML = bodyRows(p.body || {});
   $('#tagBox').innerHTML = SCENES.map(t => `<button aria-pressed="false">${t}</button>`).join('');
   $('#condBox').innerHTML = CONDS.map(t => `<button aria-pressed="false">${t}</button>`).join('');
   $('#memo').value = '';
   show('result');
 }
-$('#bodyBox').addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return;
-  const seg = b.parentElement, k = seg.dataset.k, v = +b.dataset.v, on = b.getAttribute('aria-pressed') !== 'true';
-  for (const x of seg.children) x.setAttribute('aria-pressed', 'false');
-  b.setAttribute('aria-pressed', on);
-  if (on) pending.body[k] = v; else delete pending.body[k];
-});
+$('#bodyBox').addEventListener('click', e => pickBody(e, pending.body));
 $('#tagBox').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   const on = b.getAttribute('aria-pressed') !== 'true';
@@ -915,10 +968,105 @@ $('#saveBtn').addEventListener('click', () => {
 });
 $('#discardBtn').addEventListener('click', () => { pending = null; show('home'); });
 
+// ---- ねる前の呼吸（音だけでガイド。音声ファイルにして再生するので、画面をロックしても続く） ----
+const SL = { dur: 5, pace: '4-6' };
+try { Object.assign(SL, JSON.parse(localStorage.getItem(KEY + '.sleep')) || {}); } catch (e) {}
+const SR = 22050, LEAD = 4;
+let slUrl = null, slKey = '', slRaf = 0;
+const slAud = new Audio(); slAud.preload = 'auto'; slAud.setAttribute('playsinline', '');
+function slPaint() {
+  for (const [id, k] of [['#slDur', 'dur'], ['#slPace', 'pace']]) for (const b of $(id).children) b.setAttribute('aria-pressed', String(b.dataset.v) === String(SL[k]));
+}
+// 1セッション分の音を作る：吸うとき少し高く大きく、吐くとき低く小さく。最後はゆっくり消える
+async function slRender() {
+  const [inh, exh] = SL.pace.split('-').map(Number), cyc = inh + exh, body = SL.dur * 60, len = LEAD + body + 2;
+  const O = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  const ctx = new O(1, Math.ceil(len * SR), SR);
+  // 波の音：ノイズを、吸うとき明るく大きく、吐くときこもって小さく
+  const nb = ctx.createBuffer(1, SR * 2, SR), nd = nb.getChannelData(0);
+  let b0 = 0, b1 = 0, b2 = 0;
+  for (let i = 0; i < nd.length; i++) { const w = Math.random() * 2 - 1; b0 = 0.99765 * b0 + w * 0.099; b1 = 0.963 * b1 + w * 0.2965; b2 = 0.57 * b2 + w * 1.0527; nd[i] = (b0 + b1 + b2 + w * 0.1848) * 0.2; }
+  const src = ctx.createBufferSource(); src.buffer = nb; src.loop = true;
+  const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 0.7; lp.frequency.value = 350;
+  const g = ctx.createGain(); g.gain.value = 0;
+  src.connect(lp); lp.connect(g); g.connect(ctx.destination); src.start(0);
+  // 方向がわかる小さな音（スマホのスピーカーでも聞こえる高さ）
+  const o = ctx.createOscillator(), og = ctx.createGain(); o.type = 'sine'; o.frequency.value = 440; og.gain.value = 0;
+  o.connect(og); og.connect(ctx.destination); o.start(0);
+  g.gain.setValueAtTime(0, 0); og.gain.setValueAtTime(0, 0);
+  for (let t = 0; t < body; t += cyc) {
+    const s = LEAD + t, left = body - t, vol = (1 - 0.35 * t / body) * Math.min(1, left / 25);
+    g.gain.linearRampToValueAtTime(0.12 * vol, s); g.gain.linearRampToValueAtTime(1 * vol, s + inh); g.gain.linearRampToValueAtTime(0.12 * vol, s + cyc);
+    lp.frequency.linearRampToValueAtTime(350, s); lp.frequency.linearRampToValueAtTime(2200, s + inh); lp.frequency.linearRampToValueAtTime(350, s + cyc);
+    og.gain.linearRampToValueAtTime(0, s); og.gain.linearRampToValueAtTime(0.05 * vol, s + inh); og.gain.linearRampToValueAtTime(0, s + cyc);
+    o.frequency.linearRampToValueAtTime(392, s); o.frequency.linearRampToValueAtTime(494, s + inh); o.frequency.linearRampToValueAtTime(392, s + cyc);
+  }
+  g.gain.linearRampToValueAtTime(0, LEAD + body + 1); og.gain.linearRampToValueAtTime(0, LEAD + body + 1);
+  const buf = await ctx.startRendering(), d = buf.getChannelData(0);
+  let pk = 0; for (let i = 0; i < d.length; i++) { const x = Math.abs(d[i]); if (x > pk) pk = x; }
+  const k = pk ? 0.85 / pk : 1;
+  const ab = new ArrayBuffer(44 + d.length * 2), v = new DataView(ab), w = (o2, str) => { for (let i = 0; i < str.length; i++) v.setUint8(o2 + i, str.charCodeAt(i)); };
+  w(0, 'RIFF'); v.setUint32(4, 36 + d.length * 2, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, SR, true); v.setUint32(28, SR * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, d.length * 2, true);
+  for (let i = 0; i < d.length; i++) v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, d[i] * k)) * 32767, true);
+  return URL.createObjectURL(new Blob([ab], { type: 'audio/wav' }));
+}
+function slPrepare() {
+  const k = SL.dur + '|' + SL.pace;
+  if (k === slKey && slUrl) return;
+  slKey = k; $('#slStart').textContent = '準備中…'; $('#slStart').disabled = true;
+  slRender().then(url => {
+    if (slKey !== k) { URL.revokeObjectURL(url); return; }
+    if (slUrl) URL.revokeObjectURL(slUrl);
+    slUrl = url; slAud.src = url; slAud.load();
+    $('#slStart').textContent = 'はじめる'; $('#slStart').disabled = false;
+  }).catch(() => { $('#slStart').textContent = 'この端末では音を作れませんでした'; });
+}
+for (const [id, k] of [['#slDur', 'dur'], ['#slPace', 'pace']]) $(id).addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  SL[k] = k === 'pace' ? b.dataset.v : +b.dataset.v; slPaint(); slPrepare();
+  try { localStorage.setItem(KEY + '.sleep', JSON.stringify(SL)); } catch (er) {}
+});
+function slOpen() { slPaint(); $('#slSetup').classList.remove('hide'); $('#slRun').classList.add('hide'); $('#sleep').classList.remove('hide'); slPrepare(); }
+function slStop() { slAud.pause(); cancelAnimationFrame(slRaf); }
+function slStart() {
+  if (!slUrl) return;
+  clearTimeout(slTestT); $('#slTest').textContent = '音のテスト';
+  const [inh, exh] = SL.pace.split('-').map(Number), cyc = inh + exh;
+  slAud.currentTime = 0; slAud.play().catch(() => { $('#slTxt').textContent = '音を再生できませんでした。マナーモードや音量を確かめて、もう一度試してね'; });
+  if ('mediaSession' in navigator) try { navigator.mediaSession.metadata = new MediaMetadata({ title: 'ねる前の呼吸', artist: `${SL.dur}分・吸う${inh}秒 吐く${exh}秒` }); } catch (e) {}
+  $('#slSetup').classList.add('hide'); $('#slRun').classList.remove('hide');
+  const tick = () => {
+    const t = slAud.currentTime - LEAD, body = SL.dur * 60;
+    if (t < 0) { $('#slTxt').textContent = '画面を消して、目を閉じてOK'; $('#slLeft').textContent = ''; $('#slOrb').style.transform = 'scale(.55)'; }
+    else if (t < body) {
+      const ph = t % cyc, inP = ph < inh, k = inP ? ph / inh : 1 - (ph - inh) / exh;
+      $('#slOrb').style.transform = `scale(${(0.55 + 0.45 * (0.5 - Math.cos(Math.PI * k) / 2)).toFixed(3)})`;
+      $('#slTxt').textContent = inP ? '吸って' : '吐いて';
+      $('#slLeft').textContent = `のこり ${Math.ceil((body - t) / 60)}分`;
+    } else { $('#slTxt').textContent = 'おやすみ'; $('#slLeft').textContent = ''; }
+    if (!slAud.ended && !slAud.paused) slRaf = requestAnimationFrame(tick);
+  };
+  slAud.onplaying = () => { cancelAnimationFrame(slRaf); tick(); };
+  slAud.onended = () => { $('#slTxt').textContent = 'おやすみ'; $('#slLeft').textContent = ''; };
+}
+$('#sleepBtn').addEventListener('click', slOpen);
+$('#slBack').addEventListener('click', () => { slStop(); $('#sleep').classList.add('hide'); });
+$('#slStart').addEventListener('click', slStart);
+let slTestT = 0;
+$('#slTest').addEventListener('click', () => {
+  if (!slUrl) return;
+  clearTimeout(slTestT);
+  if (!slAud.paused) { slAud.pause(); $('#slTest').textContent = '音のテスト'; return; }
+  slAud.currentTime = LEAD; slAud.play().then(() => { $('#slTest').textContent = 'テストを止める'; }).catch(() => { $('#slTest').textContent = '再生できませんでした'; });
+  slTestT = setTimeout(() => { slAud.pause(); $('#slTest').textContent = '音のテスト'; }, 11000);
+});
+$('#slStop').addEventListener('click', () => { slStop(); slOpen(); });
+
 paintSeg(); renderAll();
 if (window.DEMO) window.__app = {
   setHist(h) { hist = h; renderAll(); setTab(tab); },
-  personal, okEntries, show, setTab, bandOf,
+  personal, okEntries, show, setTab, bandOf, sleepAudio: () => slAud, sleepUrl: () => slUrl,
   result(p) { pending = Object.assign({ t: Date.now(), tag: '', conds: [], body: {}, memo: '', mode, dur: 60 }, p); showResult(); },
   measure(sec) {
     const keep = dur; dur = sec; show('measure');
